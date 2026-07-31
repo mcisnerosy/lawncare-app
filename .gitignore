@@ -1,0 +1,11 @@
+## .NET
+bin/
+obj/
+*.user
+.vs/
+
+## Secrets, use appsettings.example.json as the template
+LawnCareApp/appsettings.json
+
+## macOS
+.DS_Store

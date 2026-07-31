@@ -1,0 +1,6 @@
+@LawnCareApp_HostAddress = http://localhost:5072
+
+GET {{LawnCareApp_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
