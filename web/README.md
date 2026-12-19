@@ -1,0 +1,30 @@
+# Admin frontend
+
+React and TypeScript app for the lawn care API.
+
+## Run
+
+Start the API first, from the repository root:
+
+```
+dotnet run --project LawnCareApp --launch-profile http
+```
+
+Then the frontend:
+
+```
+npm --prefix web install
+npm --prefix web run dev
+```
+
+Open http://localhost:5173. Set `VITE_API_URL` if the API is not on http://localhost:5072.
+
+## Where things are
+
+- `src/api`: requests to the API and the types they return
+- `src/auth`: login session
+- `src/data`: the data shared by every screen
+- `src/forms`: forms, all built on `EntityForm`
+- `src/components`: shared UI pieces
+- `src/pages`: one file per screen
+- `src/i18n`: Spanish and English text, and date and number formatting

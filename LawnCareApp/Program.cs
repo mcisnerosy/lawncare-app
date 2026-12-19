@@ -19,6 +19,17 @@ builder.Services.AddDbContext<LawnCareDbContext>(options =>
 
 builder.Services.AddSingleton<JobSchedulingService>();
 
+const string DevClientPolicy = "DevClient";
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(DevClientPolicy, policy =>
+    {
+        policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 builder.Services.AddIdentity<IdentityUser, IdentityRole>()
     .AddEntityFrameworkStores<LawnCareDbContext>()
     .AddDefaultTokenProviders();
@@ -52,6 +63,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors(DevClientPolicy);
 
 app.UseAuthentication();
 app.UseAuthorization();

@@ -41,7 +41,7 @@ Not just touched, actually understood well enough to defend:
 
 **Phase 1 — Core Data Model, CRUD, and Auth (complete).** Four entities (Clients, Properties, Jobs, Payments) with full migrations and tested CRUD, plus ASP.NET Core Identity and JWT-based authentication protecting every data endpoint.
 
-**Phase 2 — Scheduling Logic and Admin UI (up next).** Real recurring-job scheduling logic (the first genuine business logic this project has needed), a basic admin frontend, unit tests on the scheduling logic, and i18n wired in with Spanish as the default.
+**Phase 2 — Scheduling Logic and Admin UI (complete).** Real recurring-job scheduling logic (the first genuine business logic this project has needed), a basic admin frontend, unit tests on the scheduling logic, and i18n wired in with Spanish as the default.
 
 **Phase 3 — Security and Sensitive Data Handling.** Input validation and sanitization hardening, rate limiting, real secrets management (moving the JWT signing key and connection strings out of plaintext config), and encryption at rest for sensitive fields.
 

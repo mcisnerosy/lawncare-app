@@ -1,6 +1,7 @@
 using LawnCareApp.Dtos;
 using LawnCareApp.Models;
 using LawnCareApp.Data;
+using LawnCareApp.Helpers;
 using LawnCareApp.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -58,7 +59,7 @@ public class JobsController : ControllerBase
         var job = new Job
         {
             PropertyId = request.PropertyId,
-            ScheduledDate = request.ScheduledDate,
+            ScheduledDate = request.ScheduledDate.ToUtcMidnight(),
             Status = request.Status,
             Recurrence = request.Recurrence,
             Notes = request.Notes,
@@ -81,7 +82,7 @@ public class JobsController : ControllerBase
             return NotFound();
         }
 
-        job.ScheduledDate = request.ScheduledDate;
+        job.ScheduledDate = request.ScheduledDate.ToUtcMidnight();
         job.Status = request.Status;
         job.Recurrence = request.Recurrence;
         job.Notes = request.Notes;
@@ -117,12 +118,24 @@ public class JobsController : ControllerBase
             return NotFound();
         }
 
-        var dates = _schedulingService.GenerateUpcomingOccurrences(job.ScheduledDate, job.Recurrence, request.Count);
+        // Any existing visit to the property blocks its date, including cancelled ones,
+        // so generating again extends the series instead of duplicating it.
+        var existingDates = await _dbContext.Jobs
+            .Where(j => j.PropertyId == job.PropertyId)
+            .Select(j => j.ScheduledDate)
+            .ToListAsync();
+
+        var dates = _schedulingService.GenerateUpcomingOccurrences(
+            job.ScheduledDate.ToDateOnly(),
+            job.Recurrence,
+            request.Count,
+            earliestDate: DateTime.UtcNow.ToDateOnly(),
+            takenDates: existingDates.Select(d => d.ToDateOnly()).ToHashSet());
 
         var newJobs = dates.Select(date => new Job
         {
             PropertyId = job.PropertyId,
-            ScheduledDate = date,
+            ScheduledDate = date.ToUtcMidnight(),
             Status = JobStatus.Scheduled,
             Recurrence = RecurrencePattern.None,
             Notes = job.Notes,
@@ -137,6 +150,6 @@ public class JobsController : ControllerBase
 
     private static JobDto ToDto(Job job)
     {
-        return new JobDto(job.Id, job.PropertyId, job.ScheduledDate, job.Status, job.Recurrence, job.Notes, job.CreatedAt);
+        return new JobDto(job.Id, job.PropertyId, job.ScheduledDate.ToDateOnly(), job.Status, job.Recurrence, job.Notes, job.CreatedAt);
     }
 }

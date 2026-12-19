@@ -6,13 +6,15 @@ public class JobSchedulingService
 {
     // Pure calculation only, no DbContext. Keeps the date math fully unit-testable
     // without a database, and leaves persisting the results to whatever calls this.
-    public List<DateTime> GenerateUpcomingOccurrences(DateTime startDate, RecurrencePattern recurrence, int count)
+    // Walks the series from startDate and returns the next open dates, skipping any
+    // that are before earliestDate or already taken.
+    public List<DateOnly> GenerateUpcomingOccurrences(
+        DateOnly startDate,
+        RecurrencePattern recurrence,
+        int count,
+        DateOnly earliestDate,
+        IReadOnlySet<DateOnly> takenDates)
     {
-        if (count <= 0)
-        {
-            return new List<DateTime>();
-        }
-
         var intervalDays = recurrence switch
         {
             RecurrencePattern.Weekly => 7,
@@ -21,16 +23,23 @@ public class JobSchedulingService
             _ => throw new ArgumentOutOfRangeException(nameof(recurrence), recurrence, "Unhandled recurrence pattern.")
         };
 
+        var occurrences = new List<DateOnly>();
+
         if (intervalDays == 0)
         {
-            return new List<DateTime>();
+            return occurrences;
         }
 
-        var occurrences = new List<DateTime>();
+        var date = startDate.AddDays(intervalDays);
 
-        for (int i = 1; i <= count; i++)
+        while (occurrences.Count < count)
         {
-            occurrences.Add(startDate.AddDays(intervalDays * i));
+            if (date >= earliestDate && !takenDates.Contains(date))
+            {
+                occurrences.Add(date);
+            }
+
+            date = date.AddDays(intervalDays);
         }
 
         return occurrences;

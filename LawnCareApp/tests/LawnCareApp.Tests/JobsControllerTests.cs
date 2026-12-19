@@ -1,6 +1,7 @@
 using LawnCareApp.Controllers;
 using LawnCareApp.Data;
 using LawnCareApp.Dtos;
+using LawnCareApp.Helpers;
 using LawnCareApp.Models;
 using LawnCareApp.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -10,6 +11,8 @@ namespace LawnCareApp.Tests;
 
 public class JobsControllerTests
 {
+    private static readonly DateOnly Today = DateTime.UtcNow.ToDateOnly();
+
     private static LawnCareDbContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<LawnCareDbContext>()
@@ -30,7 +33,7 @@ public class JobsControllerTests
         using var context = CreateContext();
         var controller = CreateController(context);
 
-        var request = new CreateJobDto(999, DateTime.UtcNow, JobStatus.Scheduled, RecurrencePattern.None, null);
+        var request = new CreateJobDto(999, Today, JobStatus.Scheduled, RecurrencePattern.None, null);
 
         var result = await controller.CreateJob(request);
 
@@ -45,7 +48,7 @@ public class JobsControllerTests
         await context.SaveChangesAsync();
 
         var controller = CreateController(context);
-        var request = new CreateJobDto(1, DateTime.UtcNow, JobStatus.Scheduled, RecurrencePattern.Weekly, null);
+        var request = new CreateJobDto(1, Today, JobStatus.Scheduled, RecurrencePattern.Weekly, null);
 
         var result = await controller.CreateJob(request);
 
@@ -80,8 +83,7 @@ public class JobsControllerTests
     public async Task GenerateOccurrences_CreatesJobsWithNoneRecurrence()
     {
         using var context = CreateContext();
-        var originalDate = new DateTime(2026, 8, 1);
-        context.Jobs.Add(new Job { Id = 1, PropertyId = 1, ScheduledDate = originalDate, Recurrence = RecurrencePattern.Weekly });
+        context.Jobs.Add(new Job { Id = 1, PropertyId = 1, ScheduledDate = Today.ToUtcMidnight(), Recurrence = RecurrencePattern.Weekly });
         await context.SaveChangesAsync();
 
         var controller = CreateController(context);
@@ -93,7 +95,40 @@ public class JobsControllerTests
 
         Assert.Equal(3, jobs.Count);
         Assert.All(jobs, j => Assert.Equal(RecurrencePattern.None, j.Recurrence));
-        Assert.Equal(new DateTime(2026, 8, 8), jobs[0].ScheduledDate);
+        Assert.Equal([Today.AddDays(7), Today.AddDays(14), Today.AddDays(21)], jobs.Select(j => j.ScheduledDate));
+    }
+
+    [Fact]
+    public async Task GenerateOccurrences_ExtendsTheSeries_WhenCalledTwice()
+    {
+        using var context = CreateContext();
+        context.Jobs.Add(new Job { Id = 1, PropertyId = 1, ScheduledDate = Today.ToUtcMidnight(), Recurrence = RecurrencePattern.Weekly });
+        await context.SaveChangesAsync();
+
+        var controller = CreateController(context);
+
+        await controller.GenerateOccurrences(1, new GenerateOccurrencesDto(2));
+        await controller.GenerateOccurrences(1, new GenerateOccurrencesDto(2));
+
+        var dates = await context.Jobs.Select(j => j.ScheduledDate).ToListAsync();
+        Assert.Equal(5, dates.Count);
+        Assert.Equal(5, dates.Distinct().Count());
+    }
+
+    [Fact]
+    public async Task UpdateJob_MarksJobComplete()
+    {
+        using var context = CreateContext();
+        context.Jobs.Add(new Job { Id = 1, PropertyId = 1, ScheduledDate = Today.ToUtcMidnight() });
+        await context.SaveChangesAsync();
+
+        var controller = CreateController(context);
+
+        await controller.UpdateJob(1, new UpdateJobDto(Today, JobStatus.Completed, RecurrencePattern.None, null));
+
+        var job = await context.Jobs.SingleAsync();
+        Assert.Equal(JobStatus.Completed, job.Status);
+        Assert.Equal(DateTimeKind.Utc, job.ScheduledDate.Kind);
     }
 
     [Fact]

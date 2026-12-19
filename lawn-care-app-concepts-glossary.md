@@ -220,4 +220,36 @@ Every keyword and concept encountered while building this project, defined plain
 
 ---
 
+# Phase 2: Scheduling and Admin UI
+
+**SPA (Single Page Application)**: A site that loads one HTML page and then changes screens with JavaScript, asking the API only for data. The `web/` project is one.
+
+**CORS (Cross-Origin Resource Sharing)**: The browser rule that blocks a page on one origin from calling an API on another unless that API allows it. `Program.cs` allows only the local frontend address.
+
+**XSS (Cross-Site Scripting)**: An attack where someone gets their script to run inside your page. It can read `localStorage`, which is why the JWT is kept in memory. Memory storage limits the damage, it does not prevent XSS itself.
+
+**`DateOnly`**: A C# type for a calendar date with no time or time zone. Used in the API because a visit belongs to a day, not an instant.
+
+**`timestamptz`**: PostgreSQL's timestamp type that stores an exact instant in UTC. The Npgsql driver rejects values not marked as UTC.
+
+**Idempotent**: An operation that has the same effect whether it runs once or many times. Generating visits is deliberately not idempotent: each call adds the next open dates, but never duplicates one.
+
+**i18n (internationalization)**: Building an app so its text, dates, and numbers can change by language. UI code asks for a key like `nav.clients` and the active language supplies the text.
+
+**Locale**: A language plus regional conventions, such as `es-US`: Spanish text with US dollars and a period for decimals.
+
+**React context**: A way to share a value with many components without passing it through each one. Holds the login session.
+
+**Uncontrolled form**: A form where the browser holds the field values and React reads them on submit, instead of tracking every keystroke in state.
+
+**WCAG 2.1 AA**: The common accessibility standard. Covers things like text contrast of at least 4.5:1, full keyboard use, visible focus, and labeled fields.
+
+**Live region**: An element (`role="status"` or `role="alert"`) whose changes are read aloud by screen readers without moving focus. Used for messages like "Trabajo completado."
+
+**Focus trap**: Keeping keyboard focus inside an open dialog. The native `<dialog>` element does this on its own.
+
+**Transitive dependency**: A package you get because another package needs it. `Microsoft.Bcl.Cryptography` is one, pinned directly only to force its patched version.
+
+---
+
 *(more entries added as the project progresses)*

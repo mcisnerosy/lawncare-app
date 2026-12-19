@@ -1,0 +1,56 @@
+import { useTranslation } from "react-i18next";
+import { jobsApi } from "../api/endpoints";
+import { jobStatuses, recurrencePatterns, type Job, type JobInput } from "../api/types";
+import { useAdmin } from "../data/adminData";
+import { isoDateFromToday } from "../i18n/format";
+import { EntityForm, type Field } from "./EntityForm";
+
+interface JobFormProps {
+  job?: Job;
+  defaultPropertyId?: string | null;
+  close: () => void;
+}
+
+export function JobForm({ job, defaultPropertyId, close }: JobFormProps)
+{
+  const { t } = useTranslation();
+  const { data, refresh } = useAdmin();
+
+  const propertyField: Field = {
+    name: "propertyId", label: t("fields.property"), type: "select", defaultValue: defaultPropertyId,
+    options: data.properties.map((property) => ({ value: property.id, label: data.propertyName(property.id) })),
+  };
+
+  // New jobs always start as Scheduled, so the status choice only appears when editing.
+  const statusField: Field = {
+    name: "status", label: t("fields.status"), type: "select", defaultValue: job?.status,
+    options: jobStatuses.map((status) => ({ value: status, label: t(`status.${status}`) })),
+  };
+
+  return (
+    <EntityForm
+      fields={[
+        ...(job ? [] : [propertyField]),
+        {
+          name: "scheduledDate", label: t("fields.date"), type: "date",
+          defaultValue: job?.scheduledDate ?? isoDateFromToday(),
+        },
+        ...(job ? [statusField] : []),
+        {
+          name: "recurrence", label: t("fields.recurrence"), type: "select", defaultValue: job?.recurrence ?? "None",
+          options: recurrencePatterns.map((pattern) => ({ value: pattern, label: t(`recurrence.${pattern}`) })),
+        },
+        { name: "notes", label: t("fields.notes"), type: "textarea", defaultValue: job?.notes, isOptional: true },
+      ]}
+      submitLabel={t("actions.save")}
+      onCancel={close}
+      onSubmit={async ({ propertyId, scheduledDate, status, recurrence, notes }) =>
+      {
+        const input = { scheduledDate, status: status ?? "Scheduled", recurrence, notes: notes || null } as JobInput;
+        await (job ? jobsApi.update(job.id, input) : jobsApi.create({ ...input, propertyId: Number(propertyId) }));
+        close();
+        await refresh(t("notice.saved"));
+      }}
+    />
+  );
+}

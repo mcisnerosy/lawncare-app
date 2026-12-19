@@ -751,4 +751,102 @@ Added `.github/workflows/ci.yml`: on every push or pull request targeting `main`
 
 ---
 
+## 36. Secret Removed From Git History, Pushed to GitHub, CI Confirmed Working
+
+Entry 35 flagged that the real JWT signing key got committed by accident (`git add -A` swept it up before it was excluded). Fixed properly, not just going forward: `appsettings.json` moved to `.gitignore`, `appsettings.example.json` added as the placeholder template, and since nothing had been pushed yet, the single existing commit was **amended** rather than patched with a new commit on top, the only way to make sure the real key never existed in history at all, not just stopped changing. Followed with `git reflog expire --expire=now --all` and `git gc --prune=now --aggressive` to force git to actually delete the old commit object, then scanned every remaining object in the repo for the literal key string to confirm it was gone. Nothing found.
+
+Repo pushed to `https://github.com/mcisnerosy/lawncare-app`, private. First push triggered the CI workflow from entry 35 automatically, build and test both passed on a clean GitHub-hosted runner, confirming the pipeline works end to end, not just in theory.
+
+---
+
+## 37. Frontend Design Handoff: Decisions Locked In
+
+Worked through wireframe variants, then a full high-fidelity design handoff doc, before writing any React code. Final calls:
+
+- **Typography**: plain Public Sans only, no Fraunces/Plex Mono. Reverses the earlier fix for "feels vibecoded" feedback (entries covering the artifact prototype redesign), accepted as fine for this tool at this scale.
+- **"Completado" status color**: green, the same hue as the brand accent, even though this breaks the "status colors should be a separate hue from the brand accent" rule set up earlier. Accepted as-is.
+- **Focus outline rings on inputs/buttons**: intentionally left out for now. The handoff doc itself flagged this drops below the project's own WCAG 2.1 AA commitment. **Deliberately deferred, not forgotten**, revisit before shipping to production, same bucket as the other known-and-tracked rough edges (plaintext secrets, open registration endpoint).
+- **UI development language**: from here forward, UI copy, mockups, and design prompts are written in English during development, not Spanish. Spanish stays the actual shipped default once real `react-i18next` integration happens later in Phase 2, this only changes what language gets used while building and reviewing, not the final product's language.
+
+Structural decisions (login layout, top nav, table-based lists, tabbed client detail, generate-occurrences modal) all came from working through the wireframe variants first, then got carried into the high-fidelity handoff doc used as the reference for the actual React build.
+
+Business name in the handoff ("Flores & Hijos") was a design-tool placeholder, not intentional. Actual name is **Cisneros Landscaping**, wordmark text for now, with a logo image planned to replace it later.
+
+---
+
+## 38. React Project Scaffolded, Login Flow Verified End to End
+
+New sibling project, `web/`, next to `LawnCareApp/` at the repo root, not nested inside it, keeps the .NET SDK's default file-globbing (the bug from entry 30) from ever becoming a problem here, and reflects the actual decoupled Web API + SPA architecture from Phase 1.
+
+Stack: Vite + React + TypeScript, `react-router-dom` for client-side routing. Built so far:
+- `api/client.ts` — a single `apiFetch` wrapper all requests go through, attaches the JWT from `localStorage` automatically, throws a typed `ApiError` on non-2xx responses.
+- `auth/AuthContext.tsx` — React context holding `isAuthenticated`, `login()`, `logout()`. `login()` calls the real `/api/auth/login` endpoint and persists the token + expiry.
+- `components/ProtectedRoute.tsx` — redirects to `/login` if not authenticated.
+- `components/Skeleton.tsx` — shared loading-placeholder component, shaped gray blocks instead of a blank screen or spinner while data loads, used across future data-driven screens.
+- `pages/LoginPage.tsx` — matches the design handoff structure (centered column, no card, underline inputs), with real error handling for a wrong password (`401` from the API maps to a real on-screen message).
+
+**CORS configured** on the backend (`Program.cs`), a named policy allowing `http://localhost:5173` specifically, not a wildcard, added before `UseAuthentication`/`UseAuthorization` in the pipeline (order matters, CORS has to run before those checks).
+
+**Verified live, not just assumed working**: started both servers, drove the actual login form in a real browser, confirmed the JWT round-trip against the real database and a successful redirect into a protected route, zero console errors. Screenshot taken as proof, not just a "should work."
+
+The frontend dev server is started with `npm --prefix web run dev` (port 5173).
+
+**Next**: replace the placeholder dashboard with the real one, top nav, counters, jobs-this-week list, and the "pagos vencidos" callout, per the locked handoff spec.
+
+---
+
+## 39. Real Dashboard Built, Wired to Live Data
+
+Replaced the placeholder with the actual dashboard: `AppShell` (top nav with all 5 sections, "+ New" dropdown, sticky, 64px, hairline bottom border), nested inside `ProtectedRoute` using React Router's nested-route pattern (`<Outlet />`), so every authenticated page shares the same shell without repeating it. `Clients`/`Properties`/`Jobs`/`Payments` are stub "Not built yet" pages for now, just enough for the nav to actually go somewhere instead of 404ing.
+
+**No backend endpoint returns aggregate counts or filtered lists**, so the dashboard fetches all four entities in parallel (`Promise.all`) and computes everything client-side: counter grid (clients/properties/active jobs/overdue payments), "jobs this week" (date-range filter), and "overdue payments" (completed jobs cross-referenced against payments, a job with `status: "Completed"` and no matching `Payment.jobId` counts as overdue). Matches the earlier decision to start simple and only add a dedicated summary endpoint if this ever proves too slow client-side.
+
+**One deliberate omission**: the handoff doc's "Recent activity" panel was left out. There's no activity-log/audit-trail entity in the backend at all, nothing to honestly populate it with, so it's skipped rather than faked with placeholder data. Worth a real decision later: build an actual activity log, or drop this panel from the design permanently.
+
+**Verified live in a real browser**, not just assumed: real counts (3 clients, 3 properties, 6 active jobs, 0 overdue), real job rows pulled from the actual database, the "+ New" dropdown opening and navigating correctly, zero live console errors.
+
+**Known gap, not yet fixed**: at narrow viewport widths the nav overflows, "Payments" and the "+ New" button collide. No responsive/mobile nav built yet, this is a desktop-first admin tool for now, worth revisiting before this is ever used from a phone.
+
+---
+
+*(more entries added as the project progresses)*
+
+---
+
+## 38. React Frontend Started: Login Screen Working End to End
+
+Scaffolded with Vite (`react-ts` template), not Create React App (deprecated) or a full framework like Next.js, this is a private admin SPA with no need for server rendering or SEO. Lives in a new `web/` folder, sibling to `LawnCareApp/`, its own `package.json`, separate from the .NET solution entirely.
+
+**Structure**: `api/client.ts` (a single `apiFetch` wrapper that attaches the JWT from `localStorage` to every request, so no component ever touches headers directly), `auth/AuthContext.tsx` (React context exposing `login`/`logout`/`isAuthenticated`, calls the real `/api/auth/login` endpoint), `components/ProtectedRoute.tsx` (redirects to `/login` if not authenticated), `components/Skeleton.tsx` (a reusable loading placeholder, shaped like real content instead of a blank screen or spinner, built early since almost every future data-driven screen needs one), `pages/LoginPage.tsx` (built to the handoff doc's spec, English copy per the new dev-language decision).
+
+**CORS added to the backend** (`Program.cs`): a named policy allowing `http://localhost:5173` (Vite's dev server), applied with `app.UseCors()` between `UseHttpsRedirection()` and `UseAuthentication()`. Without this, the browser blocks the frontend's requests to the API even though curl/Postman never hit the restriction, CORS is a browser-only security rule.
+
+**Verified for real**, not just visually: ran both servers, typed real credentials into the actual rendered login form, submitted, watched the app call the live `/api/auth/login` endpoint, store the returned JWT, and redirect into a protected placeholder route. Full loop, browser to real backend to real Postgres-backed Identity, works.
+
+Font decision from entry 37 (plain Public Sans) and the deferred focus-outline decision are both reflected as-is in the actual code now, not just the design doc.
+
+---
+
+## 40. Phase 2 Finished: Scheduling Fixes, Full Admin UI, Spanish and English
+
+**Built:** screens for clients, properties, jobs, and payments with create, edit, and delete; mark a job complete; generate upcoming visits; record payments; Spanish by default with an English toggle. 39 backend tests pass.
+
+**Generating visits now extends a series instead of duplicating it.** The service walks the series from its start date and returns the next N dates that are not in the past and not already taken by a visit to that property. It is still a pure function: the controller passes in today's date and the taken dates, so tests need no clock or database. Tradeoff: a property can't get two generated visits on one day, and two simultaneous requests could still both insert the same date. The real fix for that is a database constraint, which is Phase 4's topic.
+
+**Dates are calendar dates in the API.** A visit happens on a day, not at an instant. Sending midnight UTC made US browsers show the day before, so DTOs now use `DateOnly` ("2026-12-19"). The column stays `timestamptz` holding midnight UTC, which avoided a migration and leaves room for times of day in Phase 4.
+
+**The JWT moved from `localStorage` to a variable in memory** (reverses entry 38). Injected scripts can't lift it from storage, but a refresh signs you out. Login returns you to the page you were on. A 401 on a request that carried a token ends the session with a message.
+
+**One load, shared by every screen.** The app shell fetches all four lists once and reloads them after each change. Very little code and no stale screens, but it fetches everything each time. Fine for one business, and paging or per-screen requests are the next step if it slows down.
+
+**One form component.** Each form is a list of fields. Labels, validation, error text tied to its field, and focus on the first error are solved once. The browser decides what is valid, the app supplies the translated message. Tradeoff: unusual layouts would not fit this shape.
+
+**Accessibility:** focus outlines are back (reverses the deferral in entry 37) and the amber status color was darkened from 3.6:1 contrast to meet the 4.5:1 minimum. Checked with axe (no violations found), keyboard, and 320px and 375px widths. Automated checks catch only part of WCAG, and no screen reader has been tried yet.
+
+**Libraries added:** i18next and react-i18next, both MIT. Public Sans, already in use, is under the SIL Open Font License. Microsoft packages moved to 10.0.16 for security advisories.
+
+**Known gaps:** jobs have no price, so any payment marks a job as paid and partial payments are not detected. "Overdue" means completed and unpaid, with no grace period. Text inside general API errors is English, the UI shows its own translated messages instead.
+
+---
+
 *(more entries added as the project progresses)*
