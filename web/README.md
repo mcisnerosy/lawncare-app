@@ -1,32 +1,30 @@
-# React + TypeScript + Vite
+# Admin frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React and TypeScript app for the lawn care API.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Start the API first, from the repository root:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+dotnet run --project LawnCareApp --launch-profile http
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Then the frontend:
+
+```
+npm --prefix web install
+npm --prefix web run dev
+```
+
+Open http://localhost:5173. Set `VITE_API_URL` if the API is not on http://localhost:5072.
+
+## Where things are
+
+- `src/api`: requests to the API and the types they return
+- `src/auth`: login session
+- `src/data`: the data shared by every screen
+- `src/forms`: forms, all built on `EntityForm`
+- `src/components`: shared UI pieces
+- `src/pages`: one file per screen
+- `src/i18n`: Spanish and English text, and date and number formatting

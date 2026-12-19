@@ -1,61 +1,49 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { apiFetch } from "../api/client";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { setSessionExpiredHandler, setToken } from "../api/client";
+import * as api from "../api/endpoints";
 
-interface AuthResponse {
-  token: string;
-  expiresAt: string;
-}
+type Session = "signedOut" | "signedIn" | "expired";
 
 interface AuthContextValue {
-  isAuthenticated: boolean;
+  session: Session;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-function hasValidStoredToken(): boolean {
-  const token = localStorage.getItem("token");
-  const expiresAt = localStorage.getItem("expiresAt");
+export function AuthProvider({ children }: { children: ReactNode })
+{
+  const [session, setSession] = useState<Session>("signedOut");
 
-  if (!token || !expiresAt) {
-    return false;
+  function endSession(reason: Session)
+  {
+    setToken(null);
+    setSession(reason);
   }
 
-  return new Date(expiresAt) > new Date();
-}
+  useEffect(() => setSessionExpiredHandler(() => endSession("expired")), []);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(hasValidStoredToken);
-
-  async function login(username: string, password: string) {
-    const response = await apiFetch<AuthResponse>("/api/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ username, password }),
-    });
-
-    localStorage.setItem("token", response.token);
-    localStorage.setItem("expiresAt", response.expiresAt);
-    setIsAuthenticated(true);
-  }
-
-  function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("expiresAt");
-    setIsAuthenticated(false);
+  async function login(username: string, password: string)
+  {
+    const response = await api.login(username, password);
+    setToken(response.token);
+    setSession("signedIn");
   }
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
+    <AuthContext.Provider value={{ session, login, logout: () => endSession("signedOut") }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-export function useAuth(): AuthContextValue {
+export function useAuth(): AuthContextValue
+{
   const context = useContext(AuthContext);
 
-  if (!context) {
+  if (!context)
+  {
     throw new Error("useAuth must be used within an AuthProvider");
   }
 
