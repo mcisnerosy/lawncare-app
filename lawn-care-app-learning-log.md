@@ -827,4 +827,26 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 ---
 
+## 40. Phase 2 Finished: Scheduling Fixes, Full Admin UI, Spanish and English
+
+**Built:** screens for clients, properties, jobs, and payments with create, edit, and delete; mark a job complete; generate upcoming visits; record payments; Spanish by default with an English toggle. 39 backend tests pass.
+
+**Generating visits now extends a series instead of duplicating it.** The service walks the series from its start date and returns the next N dates that are not in the past and not already taken by a visit to that property. It is still a pure function: the controller passes in today's date and the taken dates, so tests need no clock or database. Tradeoff: a property can't get two generated visits on one day, and two simultaneous requests could still both insert the same date. The real fix for that is a database constraint, which is Phase 4's topic.
+
+**Dates are calendar dates in the API.** A visit happens on a day, not at an instant. Sending midnight UTC made US browsers show the day before, so DTOs now use `DateOnly` ("2026-12-19"). The column stays `timestamptz` holding midnight UTC, which avoided a migration and leaves room for times of day in Phase 4.
+
+**The JWT moved from `localStorage` to a variable in memory** (reverses entry 38). Injected scripts can't lift it from storage, but a refresh signs you out. Login returns you to the page you were on. A 401 on a request that carried a token ends the session with a message.
+
+**One load, shared by every screen.** The app shell fetches all four lists once and reloads them after each change. Very little code and no stale screens, but it fetches everything each time. Fine for one business, and paging or per-screen requests are the next step if it slows down.
+
+**One form component.** Each form is a list of fields. Labels, validation, error text tied to its field, and focus on the first error are solved once. The browser decides what is valid, the app supplies the translated message. Tradeoff: unusual layouts would not fit this shape.
+
+**Accessibility:** focus outlines are back (reverses the deferral in entry 37) and the amber status color was darkened from 3.6:1 contrast to meet the 4.5:1 minimum. Checked with axe (no violations found), keyboard, and 320px and 375px widths. Automated checks catch only part of WCAG, and no screen reader has been tried yet.
+
+**Libraries added:** i18next and react-i18next, both MIT. Public Sans, already in use, is under the SIL Open Font License. Microsoft packages moved to 10.0.16 for security advisories.
+
+**Known gaps:** jobs have no price, so any payment marks a job as paid and partial payments are not detected. "Overdue" means completed and unpaid, with no grace period. Text inside general API errors is English, the UI shows its own translated messages instead.
+
+---
+
 *(more entries added as the project progresses)*
