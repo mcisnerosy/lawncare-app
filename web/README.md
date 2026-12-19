@@ -4,7 +4,7 @@ React and TypeScript app for the lawn care API.
 
 ## Run
 
-Start the API first, from the repository root:
+Set up the API as described in the main [README](../README.md), then start it from the repository root:
 
 ```
 dotnet run --project LawnCareApp --launch-profile http

@@ -1,10 +1,15 @@
 import { apiFetch } from "./client";
 import type {
-  AuthResponse, Client, ClientInput, Job, JobInput, Payment, PaymentInput, Property, PropertyInput,
+  AccessToken, Client, ClientInput, Job, JobInput, Payment, PaymentInput, Property, PropertyInput,
 } from "./types";
 
 export const login = (username: string, password: string) =>
-  apiFetch<AuthResponse>("/api/auth/login", "POST", { username, password });
+  apiFetch<AccessToken>("/api/auth/login", "POST", { username, password });
+
+export const logout = () => apiFetch<void>("/api/auth/logout", "POST");
+
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  apiFetch<AccessToken>("/api/auth/change-password", "POST", { currentPassword, newPassword });
 
 // All four resources share the same routes. Updates leave out the parent id
 // because the API does not allow moving a record to another parent.

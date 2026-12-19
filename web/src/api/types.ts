@@ -9,9 +9,8 @@ export type JobStatus = (typeof jobStatuses)[number];
 export type RecurrencePattern = (typeof recurrencePatterns)[number];
 export type PaymentMethod = (typeof paymentMethods)[number];
 
-export interface AuthResponse {
+export interface AccessToken {
   token: string;
-  expiresAt: string;
 }
 
 export interface ClientInput {

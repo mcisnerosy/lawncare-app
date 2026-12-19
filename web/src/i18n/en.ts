@@ -5,11 +5,15 @@ export const en: Translations = {
   app: { adminPanel: "Admin panel", skipToContent: "Skip to content", loading: "Loading data" },
   nav: {
     main: "Main", dashboard: "Dashboard", clients: "Clients", properties: "Properties",
-    jobs: "Jobs", payments: "Payments", new: "New", logout: "Sign out",
+    jobs: "Jobs", payments: "Payments", new: "New", logout: "Sign out", password: "Password",
   },
   login: {
     title: "Sign in", username: "Username", password: "Password", submit: "Sign in",
     expired: "Your session ended. Sign in again to continue.",
+  },
+  password: {
+    title: "Change password", current: "Current password", new: "New password (at least 12 characters)",
+    confirm: "Repeat the new password", changed: "Password changed. Your other sessions were signed out.",
   },
   dashboard: {
     activeJobs: "Active jobs", overdue: "Overdue payments", nothingOverdue: "Nothing overdue.",
@@ -61,7 +65,9 @@ export const en: Translations = {
     phone: "Enter a valid phone number, for example 574-555-0123.", state: "Use 2 letters, for example IN.",
     zipCode: "Use 5 digits, for example 46556.", amount: "Enter an amount between 0.01 and 100,000.",
     count: "Enter a number between 1 and 52.", invalid: "Check this value.",
-    credentials: "Incorrect username or password.", generic: "Something went wrong. Please try again.",
+    credentials: "Incorrect username or password.", tooManyTries: "Too many tries. Wait one minute.",
+    currentPassword: "The current password is incorrect.", newPassword: "Use at least 12 characters.",
+    confirmPassword: "The passwords don't match.", generic: "Something went wrong. Please try again.",
     load: "The data couldn't be loaded.", notFound: "This record wasn't found.",
   },
 };

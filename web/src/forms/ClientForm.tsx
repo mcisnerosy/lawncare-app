@@ -21,7 +21,7 @@ export function ClientForm({ client, close }: { client?: Client; close?: () => v
         },
         {
           name: "email", label: t("fields.email"), type: "email", defaultValue: client?.email,
-          isOptional: true, invalidMessage: t("errors.email"),
+          isOptional: true, maxLength: 254, invalidMessage: t("errors.email"),
         },
       ]}
       submitLabel={t("actions.save")}

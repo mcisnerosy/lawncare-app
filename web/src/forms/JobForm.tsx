@@ -40,7 +40,7 @@ export function JobForm({ job, defaultPropertyId, close }: JobFormProps)
           name: "recurrence", label: t("fields.recurrence"), type: "select", defaultValue: job?.recurrence ?? "None",
           options: recurrencePatterns.map((pattern) => ({ value: pattern, label: t(`recurrence.${pattern}`) })),
         },
-        { name: "notes", label: t("fields.notes"), type: "textarea", defaultValue: job?.notes, isOptional: true },
+        { name: "notes", label: t("fields.notes"), type: "textarea", defaultValue: job?.notes, isOptional: true, maxLength: 1000 },
       ]}
       submitLabel={t("actions.save")}
       onCancel={close}

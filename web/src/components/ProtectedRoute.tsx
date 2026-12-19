@@ -7,6 +7,11 @@ export function ProtectedRoute({ children }: { children: ReactNode })
   const { session } = useAuth();
   const location = useLocation();
 
+  if (session === "checking")
+  {
+    return null;
+  }
+
   if (session !== "signedIn")
   {
     // Remember where they were headed so login can send them back.

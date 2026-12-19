@@ -12,6 +12,11 @@ export function LoginPage()
   const { session, login } = useAuth();
   const location = useLocation();
 
+  if (session === "checking")
+  {
+    return null;
+  }
+
   if (session === "signedIn")
   {
     return <Navigate to={location.state?.from ?? "/"} replace />;
@@ -32,7 +37,10 @@ export function LoginPage()
         submitLabel={t("login.submit")}
         onSubmit={({ username, password }) => login(username, password)}
         describeError={(error) =>
-          error instanceof ApiError && error.status === 401 ? t("errors.credentials") : undefined}
+        {
+          const status = error instanceof ApiError ? error.status : undefined;
+          return { 401: t("errors.credentials"), 429: t("errors.tooManyTries") }[status ?? 0];
+        }}
       />
 
       <LanguageToggle />

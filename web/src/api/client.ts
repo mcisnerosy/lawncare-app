@@ -1,9 +1,10 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:5072";
 
-// The JWT lives only in this variable, never in localStorage, so injected scripts
-// can't read it from storage. The tradeoff is that a page refresh signs you out.
+// The access token lives only in this variable, where injected scripts can't read it
+// from storage. Page refreshes get a new one through the HttpOnly refresh cookie.
 let token: string | null = null;
 let onSessionExpired = () => {};
+let pendingRestore: Promise<boolean> | null = null;
 
 export function setToken(newToken: string | null)
 {
@@ -35,30 +36,72 @@ async function readInvalidFields(response: Response): Promise<string[]>
   return Object.keys(body?.errors ?? {}).map((name) => name.charAt(0).toLowerCase() + name.slice(1));
 }
 
+function send(path: string, method: string, body?: unknown): Promise<Response>
+{
+  return fetch(`${API_BASE_URL}${path}`, {
+    method,
+    // Sends the refresh cookie, which the browser limits to /api/auth.
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+async function requestNewToken(): Promise<boolean>
+{
+  const response = await send("/api/auth/refresh", "POST");
+
+  if (response.status === 401)
+  {
+    return false;
+  }
+
+  if (!response.ok)
+  {
+    throw new ApiError(response.status, []);
+  }
+
+  token = (await response.json()).token;
+  return true;
+}
+
+// Resolves to whether the browser still has a valid session. Requests that expire
+// at the same moment share one refresh instead of each starting their own.
+export function restoreSession(): Promise<boolean>
+{
+  pendingRestore ??= requestNewToken().finally(() =>
+  {
+    pendingRestore = null;
+  });
+
+  return pendingRestore;
+}
+
 // Every request goes through here so the token gets attached consistently,
 // callers never touch headers or the base URL directly.
 export async function apiFetch<T>(path: string, method = "GET", body?: unknown): Promise<T>
 {
-  const sentToken = token;
+  // Without a token, a 401 is just a failed login.
+  const hadToken = token !== null;
+  let response = await send(path, method, body);
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      ...(sentToken ? { Authorization: `Bearer ${sentToken}` } : {}),
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-
-  if (!response.ok)
+  if (response.status === 401 && hadToken)
   {
-    // A 401 on a request that carried a token means the session ended,
-    // a 401 without one is just a failed login.
-    if (response.status === 401 && sentToken)
+    if (await restoreSession())
+    {
+      response = await send(path, method, body);
+    }
+    else
     {
       onSessionExpired();
     }
+  }
 
+  if (!response.ok)
+  {
     throw new ApiError(response.status, await readInvalidFields(response));
   }
 

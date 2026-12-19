@@ -65,6 +65,18 @@ export function AppShell()
     return () => clearTimeout(timer);
   }, [notice]);
 
+  async function handleLogout()
+  {
+    try
+    {
+      await logout();
+    }
+    catch
+    {
+      setNotice({ text: t("errors.generic"), isError: true });
+    }
+  }
+
   async function refresh(message: string)
   {
     await reload();
@@ -113,6 +125,7 @@ export function AppShell()
     const context: AdminContext = {
       data,
       refresh,
+      announce: (text) => setNotice({ text }),
       announceError: (text) => setNotice({ text, isError: true }),
     };
 
@@ -134,7 +147,8 @@ export function AppShell()
 
         <div className="top-nav-actions">
           <LanguageToggle />
-          <button type="button" className="text-button" onClick={logout}>{t("nav.logout")}</button>
+          <Link className="text-button" to="/password">{t("nav.password")}</Link>
+          <button type="button" className="text-button" onClick={handleLogout}>{t("nav.logout")}</button>
 
           {/* The native popover handles Escape, outside clicks, and focus return. */}
           <button type="button" className="primary-button" popoverTarget="new-menu">+ {t("nav.new")}</button>

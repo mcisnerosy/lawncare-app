@@ -17,6 +17,7 @@ export interface Field {
   min?: number;
   max?: number;
   step?: number;
+  minLength?: number;
   maxLength?: number;
   autoComplete?: string;
 }
@@ -121,7 +122,7 @@ export function EntityForm({ fields, submitLabel, onSubmit, onCancel, describeEr
 
   function renderInput(field: Field)
   {
-    const { name, type = "text", options, defaultValue, pattern, min, max, step, maxLength, autoComplete = "off" } = field;
+    const { name, type = "text", options, defaultValue, pattern, min, max, step, minLength, maxLength, autoComplete = "off" } = field;
     const id = `${formId}-${name}`;
 
     const shared = {
@@ -145,10 +146,10 @@ export function EntityForm({ fields, submitLabel, onSubmit, onCancel, describeEr
 
     if (type === "textarea")
     {
-      return <textarea {...shared} rows={3} />;
+      return <textarea {...shared} {...{ minLength, maxLength }} rows={3} />;
     }
 
-    return <input {...shared} {...{ type, pattern, min, max, step, maxLength, autoComplete }} />;
+    return <input {...shared} {...{ type, pattern, min, max, step, minLength, maxLength, autoComplete }} />;
   }
 
   return (

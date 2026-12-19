@@ -2,11 +2,15 @@ export const es = {
   app: { adminPanel: "Panel de administración", skipToContent: "Saltar al contenido", loading: "Cargando datos" },
   nav: {
     main: "Principal", dashboard: "Panel", clients: "Clientes", properties: "Propiedades",
-    jobs: "Trabajos", payments: "Pagos", new: "Nuevo", logout: "Cerrar sesión",
+    jobs: "Trabajos", payments: "Pagos", new: "Nuevo", logout: "Cerrar sesión", password: "Contraseña",
   },
   login: {
     title: "Iniciar sesión", username: "Usuario", password: "Contraseña", submit: "Entrar",
     expired: "Tu sesión terminó. Vuelve a entrar para continuar.",
+  },
+  password: {
+    title: "Cambiar contraseña", current: "Contraseña actual", new: "Contraseña nueva (mínimo 12 caracteres)",
+    confirm: "Repite la contraseña nueva", changed: "Contraseña cambiada. Se cerraron tus otras sesiones.",
   },
   dashboard: {
     activeJobs: "Trabajos activos", overdue: "Pagos vencidos", nothingOverdue: "No hay pagos vencidos.",
@@ -58,7 +62,9 @@ export const es = {
     phone: "Escribe un teléfono válido, por ejemplo 574-555-0123.", state: "Usa 2 letras, por ejemplo IN.",
     zipCode: "Usa 5 dígitos, por ejemplo 46556.", amount: "Escribe un monto entre 0.01 y 100,000.",
     count: "Escribe un número entre 1 y 52.", invalid: "Revisa este valor.",
-    credentials: "Usuario o contraseña incorrectos.", generic: "No se pudo completar. Inténtalo de nuevo.",
+    credentials: "Usuario o contraseña incorrectos.", tooManyTries: "Demasiados intentos. Espera un minuto.",
+    currentPassword: "La contraseña actual no es correcta.", newPassword: "Usa al menos 12 caracteres.",
+    confirmPassword: "Las contraseñas no coinciden.", generic: "No se pudo completar. Inténtalo de nuevo.",
     load: "No se pudieron cargar los datos.", notFound: "No se encontró este registro.",
   },
 };
