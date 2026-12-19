@@ -1,0 +1,32 @@
+import i18n from "./index";
+
+// US conventions in both languages: dollars, and a period for decimals.
+const locale = () => `${i18n.language}-US`;
+
+// Built from parts because new Date("2026-12-19") means midnight UTC,
+// which is still the 18th in US time zones.
+export function formatDate(isoDate: string): string
+{
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString(locale(), { dateStyle: "medium" });
+}
+
+export function formatMoney(amount: number): string
+{
+  return amount.toLocaleString(locale(), { style: "currency", currency: "USD" });
+}
+
+export function formatNumber(value: number): string
+{
+  return value.toLocaleString(locale());
+}
+
+// Local calendar date as "yyyy-mm-dd", which also sorts and compares correctly as text.
+export function isoDateFromToday(daysAhead = 0): string
+{
+  const date = new Date();
+  date.setDate(date.getDate() + daysAhead);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
