@@ -1,6 +1,7 @@
 using LawnCareApp.Dtos;
 using LawnCareApp.Models;
 using LawnCareApp.Data;
+using LawnCareApp.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
@@ -57,7 +58,7 @@ public class PaymentsController : ControllerBase
             JobId = request.JobId,
             Amount = request.Amount,
             Method = request.Method,
-            PaidOn = request.PaidOn,
+            PaidOn = request.PaidOn.ToUtcMidnight(),
             CreatedAt = DateTime.UtcNow
         };
 
@@ -79,7 +80,7 @@ public class PaymentsController : ControllerBase
 
         payment.Amount = request.Amount;
         payment.Method = request.Method;
-        payment.PaidOn = request.PaidOn;
+        payment.PaidOn = request.PaidOn.ToUtcMidnight();
 
         await _dbContext.SaveChangesAsync();
 
@@ -104,6 +105,6 @@ public class PaymentsController : ControllerBase
 
     private static PaymentDto ToDto(Payment payment)
     {
-        return new PaymentDto(payment.Id, payment.JobId, payment.Amount, payment.Method, payment.PaidOn, payment.CreatedAt);
+        return new PaymentDto(payment.Id, payment.JobId, payment.Amount, payment.Method, payment.PaidOn.ToDateOnly(), payment.CreatedAt);
     }
 }

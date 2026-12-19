@@ -24,7 +24,7 @@ public class PaymentsControllerTests
         using var context = CreateContext();
         var controller = new PaymentsController(context);
 
-        var request = new CreatePaymentDto(999, 50.00m, PaymentMethod.Cash, DateTime.UtcNow);
+        var request = new CreatePaymentDto(999, 50.00m, PaymentMethod.Cash, new DateOnly(2026, 8, 1));
 
         var result = await controller.CreatePayment(request);
 
@@ -39,7 +39,7 @@ public class PaymentsControllerTests
         await context.SaveChangesAsync();
 
         var controller = new PaymentsController(context);
-        var request = new CreatePaymentDto(1, 75.50m, PaymentMethod.Venmo, DateTime.UtcNow);
+        var request = new CreatePaymentDto(1, 75.50m, PaymentMethod.Venmo, new DateOnly(2026, 8, 1));
 
         var result = await controller.CreatePayment(request);
 

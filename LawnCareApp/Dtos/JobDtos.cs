@@ -6,7 +6,7 @@ namespace LawnCareApp.Dtos;
 public record JobDto(
     int Id,
     int PropertyId,
-    DateTime ScheduledDate,
+    DateOnly ScheduledDate,
     JobStatus Status,
     RecurrencePattern Recurrence,
     string? Notes,
@@ -15,14 +15,14 @@ public record JobDto(
 
 public record CreateJobDto(
     [Required] int PropertyId,
-    [Required] DateTime ScheduledDate,
+    [Required] DateOnly ScheduledDate,
     JobStatus Status,
     RecurrencePattern Recurrence,
     string? Notes
 );
 
 public record UpdateJobDto(
-    [Required] DateTime ScheduledDate,
+    [Required] DateOnly ScheduledDate,
     JobStatus Status,
     RecurrencePattern Recurrence,
     string? Notes
