@@ -1,0 +1,83 @@
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-column {
+  width: 100%;
+  max-width: 300px;
+}
+
+.login-wordmark {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.login-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 32px;
+}
+
+.login-field {
+  margin-bottom: 22px;
+}
+
+.login-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.login-field input {
+  width: 100%;
+  padding: 8px 2px;
+  border: none;
+  border-bottom: 1px solid var(--input-underline);
+  background: transparent;
+
+  /* Focus treatment deliberately minimal for now, see learning log entry 37,
+     accessibility follow-up (visible keyboard focus) still pending a final call. */
+  outline: none;
+}
+
+.login-field input:focus {
+  border-bottom-color: var(--accent);
+}
+
+.login-error {
+  color: var(--status-cancelled);
+  font-size: 13px;
+  margin: -8px 0 18px;
+}
+
+.login-submit {
+  width: 100%;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 0;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.login-submit:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.login-submit:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
