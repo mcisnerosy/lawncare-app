@@ -13,37 +13,30 @@ public class JobsControllerTests
 {
     private static readonly DateOnly Today = DateTime.UtcNow.ToDateOnly();
 
-    private static LawnCareDbContext CreateContext()
-    {
-        var options = new DbContextOptionsBuilder<LawnCareDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .Options;
-
-        return new LawnCareDbContext(options);
-    }
-
     private static JobsController CreateController(LawnCareDbContext context)
     {
         return new JobsController(context, new JobSchedulingService());
     }
 
     [Fact]
-    public async Task CreateJob_ReturnsBadRequest_WhenPropertyDoesNotExist()
+    public async Task CreateJob_NamesTheInvalidField_WhenPropertyDoesNotExist()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         var controller = CreateController(context);
 
         var request = new CreateJobDto(999, Today, JobStatus.Scheduled, RecurrencePattern.None, null);
 
         var result = await controller.CreateJob(request);
 
-        Assert.IsType<BadRequestObjectResult>(result.Result);
+        var error = Assert.IsType<ObjectResult>(result.Result, exactMatch: false);
+        var problem = Assert.IsType<ValidationProblemDetails>(error.Value);
+        Assert.Contains("PropertyId", problem.Errors.Keys);
     }
 
     [Fact]
     public async Task CreateJob_ReturnsCreated_WhenPropertyExists()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         context.Properties.Add(new Property { Id = 1, ClientId = 1, Street = "123 Main St", City = "Austin", State = "TX", ZipCode = "78701" });
         await context.SaveChangesAsync();
 
@@ -60,7 +53,7 @@ public class JobsControllerTests
     [Fact]
     public async Task GetJob_ReturnsNotFound_WhenMissing()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         var controller = CreateController(context);
 
         var result = await controller.GetJob(999);
@@ -71,7 +64,7 @@ public class JobsControllerTests
     [Fact]
     public async Task GenerateOccurrences_ReturnsNotFound_WhenJobMissing()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         var controller = CreateController(context);
 
         var result = await controller.GenerateOccurrences(999, new GenerateOccurrencesDto(3));
@@ -82,7 +75,7 @@ public class JobsControllerTests
     [Fact]
     public async Task GenerateOccurrences_CreatesJobsWithNoneRecurrence()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         context.Jobs.Add(new Job { Id = 1, PropertyId = 1, ScheduledDate = Today.ToUtcMidnight(), Recurrence = RecurrencePattern.Weekly });
         await context.SaveChangesAsync();
 
@@ -101,7 +94,7 @@ public class JobsControllerTests
     [Fact]
     public async Task GenerateOccurrences_ExtendsTheSeries_WhenCalledTwice()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         context.Jobs.Add(new Job { Id = 1, PropertyId = 1, ScheduledDate = Today.ToUtcMidnight(), Recurrence = RecurrencePattern.Weekly });
         await context.SaveChangesAsync();
 
@@ -118,7 +111,7 @@ public class JobsControllerTests
     [Fact]
     public async Task UpdateJob_MarksJobComplete()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         context.Jobs.Add(new Job { Id = 1, PropertyId = 1, ScheduledDate = Today.ToUtcMidnight() });
         await context.SaveChangesAsync();
 
@@ -134,7 +127,7 @@ public class JobsControllerTests
     [Fact]
     public async Task DeleteJob_RemovesJob_WhenExists()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         context.Jobs.Add(new Job { Id = 1, PropertyId = 1, ScheduledDate = DateTime.UtcNow });
         await context.SaveChangesAsync();
 

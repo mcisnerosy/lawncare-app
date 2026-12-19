@@ -10,32 +10,25 @@ namespace LawnCareApp.Tests;
 public class PropertiesControllerTests
 {
     // Fresh in-memory database per test, unique name each time, so tests don't leak state into each other.
-    private static LawnCareDbContext CreateContext()
-    {
-        var options = new DbContextOptionsBuilder<LawnCareDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .Options;
-
-        return new LawnCareDbContext(options);
-    }
-
     [Fact]
-    public async Task CreateProperty_ReturnsBadRequest_WhenClientDoesNotExist()
+    public async Task CreateProperty_NamesTheInvalidField_WhenClientDoesNotExist()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         var controller = new PropertiesController(context);
 
         var request = new CreatePropertyDto(999, "123 Main St", "Austin", "TX", "78701", null);
 
         var result = await controller.CreateProperty(request);
 
-        Assert.IsType<BadRequestObjectResult>(result.Result);
+        var error = Assert.IsType<ObjectResult>(result.Result, exactMatch: false);
+        var problem = Assert.IsType<ValidationProblemDetails>(error.Value);
+        Assert.Contains("ClientId", problem.Errors.Keys);
     }
 
     [Fact]
     public async Task CreateProperty_ReturnsCreated_WhenClientExists()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         context.Clients.Add(new Client { Id = 1, FirstName = "Test", LastName = "Client", PhoneNumber = "5551234567" });
         await context.SaveChangesAsync();
 
@@ -52,7 +45,7 @@ public class PropertiesControllerTests
     [Fact]
     public async Task GetProperty_ReturnsNotFound_WhenMissing()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         var controller = new PropertiesController(context);
 
         var result = await controller.GetProperty(999);
@@ -63,7 +56,7 @@ public class PropertiesControllerTests
     [Fact]
     public async Task DeleteProperty_RemovesProperty_WhenExists()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         context.Clients.Add(new Client { Id = 1, FirstName = "Test", LastName = "Client", PhoneNumber = "5551234567" });
         context.Properties.Add(new Property { Id = 1, ClientId = 1, Street = "123 Main St", City = "Austin", State = "TX", ZipCode = "78701" });
         await context.SaveChangesAsync();
@@ -79,7 +72,7 @@ public class PropertiesControllerTests
     [Fact]
     public async Task DeleteProperty_ReturnsNotFound_WhenMissing()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         var controller = new PropertiesController(context);
 
         var result = await controller.DeleteProperty(999);

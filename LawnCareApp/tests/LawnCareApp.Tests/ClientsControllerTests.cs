@@ -9,19 +9,10 @@ namespace LawnCareApp.Tests;
 
 public class ClientsControllerTests
 {
-    private static LawnCareDbContext CreateContext()
-    {
-        var options = new DbContextOptionsBuilder<LawnCareDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .Options;
-
-        return new LawnCareDbContext(options);
-    }
-
     [Fact]
     public async Task CreateClient_ReturnsCreatedWithCorrectData()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         var controller = new ClientsController(context);
 
         var request = new CreateClientDto("Jane", "Doe", "5551234567", "jane@example.com");
@@ -37,7 +28,7 @@ public class ClientsControllerTests
     [Fact]
     public async Task GetClient_ReturnsNotFound_WhenMissing()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         var controller = new ClientsController(context);
 
         var result = await controller.GetClient(999);
@@ -48,7 +39,7 @@ public class ClientsControllerTests
     [Fact]
     public async Task UpdateClient_UpdatesFields_WhenExists()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         context.Clients.Add(new Client { Id = 1, FirstName = "Jane", LastName = "Doe", PhoneNumber = "5551234567" });
         await context.SaveChangesAsync();
 
@@ -64,7 +55,7 @@ public class ClientsControllerTests
     [Fact]
     public async Task DeleteClient_RemovesClient_WhenExists()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         context.Clients.Add(new Client { Id = 1, FirstName = "Jane", LastName = "Doe", PhoneNumber = "5551234567" });
         await context.SaveChangesAsync();
 
@@ -79,7 +70,7 @@ public class ClientsControllerTests
     [Fact]
     public async Task DeleteClient_ReturnsNotFound_WhenMissing()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         var controller = new ClientsController(context);
 
         var result = await controller.DeleteClient(999);

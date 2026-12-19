@@ -14,18 +14,18 @@ public record PropertyDto(
 );
 
 public record CreatePropertyDto(
-    [Required] int ClientId,
+    int ClientId,
     [Required, MaxLength(100)] string Street,
     [Required, MaxLength(50)] string City,
-    [Required, MaxLength(2)] string State,
-    [Required, MaxLength(10)] string ZipCode,
-    string? AccessNotes
+    [Required, RegularExpression("[A-Za-z]{2}")] string State,
+    [Required, RegularExpression("[0-9]{5}(-[0-9]{4})?")] string ZipCode,
+    [MaxLength(1000)] string? AccessNotes = null
 );
 
 public record UpdatePropertyDto(
     [Required, MaxLength(100)] string Street,
     [Required, MaxLength(50)] string City,
-    [Required, MaxLength(2)] string State,
-    [Required, MaxLength(10)] string ZipCode,
-    string? AccessNotes
+    [Required, RegularExpression("[A-Za-z]{2}")] string State,
+    [Required, RegularExpression("[0-9]{5}(-[0-9]{4})?")] string ZipCode,
+    [MaxLength(1000)] string? AccessNotes = null
 );
