@@ -1,19 +1,21 @@
 import { useTranslation } from "react-i18next";
-import { PageHeader } from "../components/PageHeader";
+import grass from "../assets/grass.svg";
+import { useTitle } from "../data/useTitle";
 
 export function AboutPage()
 {
   const { t } = useTranslation();
+  useTitle(t("nav.about"));
 
   return (
-    <div className="hero">
-      <div className="public-text">
-        <PageHeader title={t("nav.about")} />
-        <p>{t("about.who")}</p>
-        <p>{t("about.personal")}</p>
-        <p>{t("about.portal")}</p>
+    <div className="about">
+      <div>
+        <h1>{t("nav.about")}</h1>
+        <p>{t("about.start")}</p>
+        <p>{t("about.community")}</p>
+        <p>{t("about.today")}</p>
       </div>
-      <div className="hero-picture" />
+      <img src={grass} alt="" />
     </div>
   );
 }

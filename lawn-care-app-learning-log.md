@@ -926,3 +926,7 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 **A public site now comes before the login.** Home, About and FAQ are open to everyone at `/`, `/about` and `/faq`. The signed-in dashboard moved from `/` to `/portal`, so one address never means two different pages. The header's portal button goes to `/portal`, which sends signed-out visitors to the login.
 
 **The public text only says what the app or the owner confirmed.** Phone and email live in `web/src/data/business.ts` and stay hidden while empty.
+
+**The design is minimal on purpose.** One font, black on white, square corners and plain text tabs. Green is kept for the logo, buttons and links. The public pages lead with the company name and simple rows of facts, because a visitor mainly wants to know what he does, where, and how to call.
+
+**Drawings instead of stock photos.** The mower, grass clipping and sprayer in `web/src/assets/` were drawn for this project as SVG files, so they need no license and stay sharp at any size. Real photos of finished jobs can replace them later.

@@ -44,7 +44,7 @@ export function PublicShell()
 
       <footer className="public-footer">
         <p>Cisneros Landscaping</p>
-        <p>{t("home.hours")}</p>
+        <p>{t("home.hours.text")}</p>
         <ContactLinks />
       </footer>
     </div>

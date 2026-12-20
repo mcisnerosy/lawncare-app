@@ -1,6 +1,6 @@
 .public-site {
   /* Keeps the header, page and footer lined up on wide screens. */
-  --page-side: max(48px, calc((100vw - 1144px) / 2));
+  --page-side: max(48px, calc((100vw - 1184px) / 2));
 
   display: flex;
   flex-direction: column;
@@ -9,7 +9,7 @@
 
 .public-site main {
   flex: 1;
-  padding-inline: var(--page-side);
+  padding: 56px var(--page-side) 96px;
 }
 
 .public-site .top-nav {
@@ -17,121 +17,113 @@
   padding: 12px var(--page-side);
 }
 
-.public-site section {
-  margin-top: 72px;
-}
-
-.public-site h2 {
-  font-size: 1.5rem;
-}
-
-.public-text {
-  font-size: 1.0625rem;
-  line-height: 1.65;
+.public-site h1 {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
 
 /* Home */
 
-.hero {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 56px;
+/* One word per line, as wide as the page. */
+.public-site .company-name {
+  width: min-content;
+  font-size: min(14.5vw, 12rem);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
 }
 
-.hero > div > h1 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2rem, 4.5vw, 3.25rem);
-  font-weight: 400;
-  line-height: 1.15;
-}
-
-.hero-intro {
-  margin: 20px 0 28px;
-  font-size: 1.125rem;
-}
-
-.hero-actions {
+/* The bottom line is the ground the mower stands on. */
+.home-intro {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px 64px;
+  margin-top: 40px;
+  border-bottom: 3px solid var(--ink);
 }
 
-.hero-picture {
-  min-height: 460px;
-  border-radius: 12px;
-  background: #3d4a3f url("../assets/login.jpg") center 75% / cover;
+.home-intro > div {
+  max-width: 460px;
+  padding-bottom: 40px;
+  font-size: 1.375rem;
+  line-height: 1.4;
 }
 
-.steps {
+.home-intro p {
+  margin: 0;
+}
+
+.home-intro img {
+  display: block;
+  width: min(50%, 520px);
+}
+
+/* Rows with a name on the left and the details on the right. */
+
+.public-rows {
+  margin: 0;
+}
+
+.public-rows > div {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px 48px;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px 48px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.public-rows dt {
+  font-weight: 700;
+}
+
+.public-rows dd {
+  max-width: 680px;
   margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
 }
 
-.steps li {
-  counter-increment: step;
+/* About */
+
+.about {
+  display: flex;
+  justify-content: space-between;
+  gap: 48px;
 }
 
-.steps li::before {
-  content: counter(step);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 2rem;
-  color: var(--accent);
+.about > div {
+  max-width: 720px;
 }
 
-.steps h3 {
-  margin: 4px 0;
-  font-size: 1.0625rem;
+.about p {
+  margin: 32px 0 0;
+  font-size: 1.5rem;
+  line-height: 1.5;
 }
 
-.steps p {
-  margin: 0;
+.about img {
+  width: min(30%, 320px);
 }
 
 /* Questions */
 
-.faq {
-  max-width: 760px;
-}
-
-.faq details {
-  border-bottom: 1px solid var(--border);
-}
-
-.faq summary {
-  padding: 18px 0;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.faq summary:hover {
-  color: var(--accent);
-}
-
-.faq details p {
-  margin: 0 0 20px;
-  line-height: 1.65;
-}
-
-.public-footer {
+.faq-title {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 4px 32px;
-  padding: 28px var(--page-side);
-  border-top: 1px solid var(--border);
-  color: var(--muted);
+  gap: 32px;
+  border-bottom: 3px solid var(--ink);
 }
 
-.public-footer p {
-  margin: 0;
+.faq-title h1 {
+  max-width: 720px;
+  padding-bottom: 32px;
+}
+
+.faq-title img {
+  display: block;
+  width: min(34%, 260px);
 }
 
 .contact-links {
@@ -144,25 +136,76 @@
   display: none;
 }
 
+.public-site .contact-links a {
+  color: var(--ink);
+}
+
+.public-site .contact-links a:hover {
+  color: var(--accent);
+}
+
+.home-intro .contact-links {
+  margin-top: 16px;
+}
+
+.public-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 32px;
+  padding: 28px var(--page-side);
+  border-top: 1px solid var(--border);
+}
+
+.public-footer p {
+  margin: 0;
+}
+
 @media (max-width: 760px) {
   .public-site {
     --page-side: 16px;
   }
 
-  .public-site section {
-    margin-top: 48px;
+  .public-site main {
+    padding-block: 32px 64px;
   }
 
-  .hero,
-  .steps {
+  .home-intro {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .home-intro > div {
+    padding: 0;
+    font-size: 1.25rem;
+  }
+
+  .home-intro img {
+    align-self: flex-end;
+    width: min(88%, 400px);
+  }
+
+  .public-rows > div {
     grid-template-columns: 1fr;
+    padding: 20px 0;
+    font-size: 1.125rem;
   }
 
-  .hero {
-    gap: 32px;
+  .about {
+    flex-direction: column;
   }
 
-  .hero-picture {
-    min-height: 240px;
+  .about p {
+    margin-top: 24px;
+    font-size: 1.25rem;
+  }
+
+  .about img {
+    align-self: flex-end;
+    width: 160px;
+  }
+
+  .faq-title {
+    gap: 16px;
   }
 }

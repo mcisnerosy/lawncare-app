@@ -7,28 +7,25 @@ export const es = {
     jobs: "Trabajos", payments: "Pagos", new: "Nuevo", logout: "Cerrar sesión", password: "Contraseña",
   },
   home: {
-    title: "Un jardín bien cuidado, sin complicaciones",
-    intro: "Cuidamos tu césped y tu jardín con visitas regulares o cuando las necesites. Tú eliges el día y nosotros hacemos el trabajo.",
-    hours: "Lunes a sábado, de 7 am a 9 pm", stepsTitle: "Cómo empezar",
-    steps: {
-      contact: { title: "Habla con nosotros", text: "Cuéntanos dónde está tu propiedad y qué necesita tu jardín." },
-      invitation: { title: "Recibe tu invitación", text: "Te enviamos un enlace personal para crear tu cuenta en el portal." },
-      visit: { title: "Elige tu día", text: "Pide una visita en el calendario y te la confirmamos." },
+    intro: "Cuidado de césped y jardines en el noroeste de Arkansas.",
+    services: { label: "Servicios", text: "Corte de césped, control de maleza y jardinería." },
+    area: { label: "Zona", text: "Springdale, Fayetteville, Johnson, Tontitown, Bentonville, Rogers y Lowell." },
+    hours: { label: "Horario", text: "Lunes a sábado, de 7 am a 9 pm." },
+    visits: { label: "Visitas", text: "Una sola vez, cada semana o cada dos semanas." },
+    start: {
+      label: "Para empezar",
+      text: "Llama o escribe y dinos dónde está tu propiedad. Te enviamos una invitación al portal, donde eliges el día de tu visita.",
     },
   },
   about: {
-    who: "Cisneros Landscaping se dedica al cuidado de césped y jardines. Hacemos visitas únicas, cada semana o cada dos semanas, según lo que necesite tu propiedad.",
-    personal: "El dueño revisa cada solicitud antes de confirmarla. Así solo aceptamos las visitas que podemos hacer bien.",
-    portal: "En el portal de clientes puedes ver tus próximas visitas, pedir una nueva y revisar tus pagos, en español o en inglés.",
+    start: "Cisneros Landscaping empezó a principios de los años 2000, cuando el dueño buscaba cómo ganar dinero extra.",
+    community: "Trabajando se dio cuenta de que la comunidad necesitaba este servicio, y quiso echar una mano.",
+    today: "Hoy trabaja en Springdale, Fayetteville y el resto del noroeste de Arkansas.",
   },
   faq: {
     join: {
       question: "¿Cómo me hago cliente?",
       answer: "Comunícate con nosotros. Registramos tu propiedad y te enviamos un enlace para crear tu cuenta en el portal.",
-    },
-    hours: {
-      question: "¿Qué días y horarios trabajan?",
-      answer: "De lunes a sábado: por la mañana (7 am a 12 pm), por la tarde (12 pm a 5 pm) o por la noche (5 pm a 9 pm). El calendario del portal muestra los días disponibles.",
     },
     time: {
       question: "¿Puedo elegir una hora exacta?",
@@ -38,10 +35,6 @@ export const es = {
       question: "¿Cómo sé que mi visita está confirmada?",
       answer: "Al enviar tu solicitud, el portal la muestra como Solicitada. Cuando la aceptamos, cambia a Programada.",
     },
-    recurring: {
-      question: "¿Ofrecen visitas regulares?",
-      answer: "Sí. Podemos programar visitas cada semana o cada dos semanas.",
-    },
     cancel: {
       question: "¿Cómo cancelo una visita?",
       answer: "Si todavía no la confirmamos, puedes cancelarla en el portal. Si ya está programada, comunícate con nosotros.",
@@ -49,10 +42,6 @@ export const es = {
     pay: {
       question: "¿Cómo puedo pagar?",
       answer: "Aceptamos efectivo, cheque, Venmo, Zelle y depósito directo. El portal muestra los pagos que hemos registrado, pero no cobra en línea.",
-    },
-    password: {
-      question: "¿Qué hago si olvidé mi contraseña?",
-      answer: "Pídenos un enlace nuevo y podrás elegir otra contraseña.",
     },
   },
   login: {

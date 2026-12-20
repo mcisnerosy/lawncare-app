@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 560" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
+  <!-- The blade, with a straight cut at the bottom -->
+  <path d="M92 544 146 526C128 400 150 250 326 14 170 130 60 330 92 544Z" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M119 526C103 372 144 214 290 60"/>
+  <path d="M104 516C92 404 112 292 176 190M133 508C124 408 142 312 196 216" stroke-width="2.5"/>
+</svg>

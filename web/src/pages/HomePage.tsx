@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import mower from "../assets/mower.svg";
 import { ContactLinks } from "../components/ContactLinks";
 import { useTitle } from "../data/useTitle";
 
-const steps = ["contact", "invitation", "visit"] as const;
+const facts = ["services", "area", "hours", "visits", "start"] as const;
 
 export function HomePage()
 {
@@ -12,30 +12,24 @@ export function HomePage()
 
   return (
     <>
-      <div className="hero">
+      <h1 className="company-name">Cisneros Landscaping</h1>
+
+      <div className="home-intro">
         <div>
-          <h1>{t("home.title")}</h1>
-          <p className="hero-intro">{t("home.intro")}</p>
-          <div className="hero-actions">
-            <Link className="primary-button" to="/portal">{t("nav.portal")}</Link>
-            <Link to="/faq">{t("nav.faq")}</Link>
-          </div>
+          <p>{t("home.intro")}</p>
+          <ContactLinks />
         </div>
-        <div className="hero-picture" />
+        <img src={mower} alt="" />
       </div>
 
-      <section>
-        <h2>{t("home.stepsTitle")}</h2>
-        <ol className="steps">
-          {steps.map((step) => (
-            <li key={step}>
-              <h3>{t(`home.steps.${step}.title`)}</h3>
-              <p>{t(`home.steps.${step}.text`)}</p>
-            </li>
-          ))}
-        </ol>
-        <ContactLinks />
-      </section>
+      <dl className="public-rows">
+        {facts.map((fact) => (
+          <div key={fact}>
+            <dt>{t(`home.${fact}.label`)}</dt>
+            <dd>{t(`home.${fact}.text`)}</dd>
+          </div>
+        ))}
+      </dl>
     </>
   );
 }

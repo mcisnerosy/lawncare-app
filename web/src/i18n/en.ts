@@ -10,28 +10,25 @@ export const en: Translations = {
     jobs: "Jobs", payments: "Payments", new: "New", logout: "Sign out", password: "Password",
   },
   home: {
-    title: "A well-kept lawn, without the hassle",
-    intro: "We take care of your lawn and garden with regular visits or whenever you need one. You pick the day and we do the work.",
-    hours: "Monday to Saturday, 7 am to 9 pm", stepsTitle: "How to get started",
-    steps: {
-      contact: { title: "Talk to us", text: "Tell us where your property is and what your yard needs." },
-      invitation: { title: "Get your invitation", text: "We send you a personal link to create your portal account." },
-      visit: { title: "Pick your day", text: "Request a visit on the calendar and we confirm it." },
+    intro: "Lawn and garden care in Northwest Arkansas.",
+    services: { label: "Services", text: "Mowing, weed control and landscaping." },
+    area: { label: "Area", text: "Springdale, Fayetteville, Johnson, Tontitown, Bentonville, Rogers and Lowell." },
+    hours: { label: "Hours", text: "Monday to Saturday, 7 am to 9 pm." },
+    visits: { label: "Visits", text: "One time, every week or every two weeks." },
+    start: {
+      label: "Getting started",
+      text: "Call or write and tell us where your property is. We send you an invitation to the portal, where you pick the day of your visit.",
     },
   },
   about: {
-    who: "Cisneros Landscaping takes care of lawns and gardens. We do one-time, weekly or every-two-weeks visits, depending on what your property needs.",
-    personal: "The owner reviews every request before confirming it. That way we only accept visits we can do well.",
-    portal: "In the client portal you can see your upcoming visits, request a new one and check your payments, in Spanish or English.",
+    start: "Cisneros Landscaping started in the early 2000s, when the owner was looking for ways to make money on the side.",
+    community: "Along the way he saw that the community needed this work, and he wanted to lend a helping hand.",
+    today: "Today he works in Springdale, Fayetteville and the rest of Northwest Arkansas.",
   },
   faq: {
     join: {
       question: "How do I become a client?",
       answer: "Get in touch with us. We add your property and send you a link to create your portal account.",
-    },
-    hours: {
-      question: "What days and hours do you work?",
-      answer: "Monday to Saturday: morning (7 am to 12 pm), afternoon (12 pm to 5 pm) or evening (5 pm to 9 pm). The portal calendar shows which days are available.",
     },
     time: {
       question: "Can I choose an exact time?",
@@ -41,10 +38,6 @@ export const en: Translations = {
       question: "How do I know my visit is confirmed?",
       answer: "When you send a request, the portal shows it as Requested. Once we accept it, it changes to Scheduled.",
     },
-    recurring: {
-      question: "Do you offer regular visits?",
-      answer: "Yes. We can schedule visits every week or every two weeks.",
-    },
     cancel: {
       question: "How do I cancel a visit?",
       answer: "If we haven't confirmed it yet, you can cancel it in the portal. If it's already scheduled, get in touch with us.",
@@ -52,10 +45,6 @@ export const en: Translations = {
     pay: {
       question: "How can I pay?",
       answer: "We accept cash, check, Venmo, Zelle and direct deposit. The portal shows the payments we have recorded, but it doesn't take payments online.",
-    },
-    password: {
-      question: "What if I forgot my password?",
-      answer: "Ask us for a new link and you can choose another one.",
     },
   },
   login: {
