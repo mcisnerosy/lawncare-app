@@ -887,9 +887,17 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 **Booking rules picked as defaults:** up to 30 days ahead, starting tomorrow, one visit per property per day, and at most 3 open requests per client so nobody can hold the whole calendar. "Today" uses the business's time zone (`Booking:TimeZone`), because the server's UTC date is already tomorrow during a US evening.
 
-**Generating visits twice at once no longer creates duplicates** (the gap left in Phase 2). It locks the property first.
+**Generating visits twice at once no longer creates duplicates** (the gap left in Phase 2). It takes a lock first.
 
-**Tests:** 79 in total. The new ones run against real PostgreSQL, because the in-memory database has no locks. One sends ten simultaneous requests for the last spot and expects exactly one winner. Each lock and the query filters were removed once to confirm that a test fails without them. CI now runs a PostgreSQL service.
+**Reviewed before merging.** A security review and a screen review found no way to reach another client's data, but these were fixed:
+- An old edit form could undo a client's cancellation. Saving a job now sends the status the form started with, and the API refuses with a 409 if it changed. `Status` is an EF Core concurrency token, so this also holds for changes at the same moment.
+- Rolling the migration back would have left client logins in a version that treats every account as an admin. The rollback now removes them.
+- Two clicks could leave two working invitation links. A client can now have only one, enforced by a unique index.
+- Changing a password now cancels an unused reset link.
+- Generating visits now locks the client, like booking does, so the two can't fill the same day.
+- If open times failed to load, the request dialog had no way out on a phone.
+
+**Tests:** 83 in total. The new ones run against real PostgreSQL, because the in-memory database has no locks. One sends ten simultaneous requests for the last spot and expects exactly one winner. The slot lock, the client lock when booking, and the query filters were each removed once to confirm that a test fails without them. CI now runs a PostgreSQL service.
 
 **Known limits:** job notes are private to the admin, so clients don't see them. Clients can't request Sundays (`Booking:ClosedDays`), though the admin can still schedule them. Single days off, such as holidays, can't be blocked yet.
 

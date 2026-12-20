@@ -304,6 +304,8 @@ Every keyword and concept encountered while building this project, defined plain
 
 **Pessimistic and optimistic locking**: Pessimistic makes others wait up front. Optimistic lets everyone proceed and rejects whoever finds the data changed. Booking is pessimistic, and answering a request is a simple optimistic check.
 
+**Concurrency token**: A column EF Core checks when saving. If its value changed since it was read, the save is refused instead of overwriting someone else's change.
+
 **Unique constraint**: A database rule that forbids duplicates. Enough for one booking per slot, but it can't express "at most 4".
 
 **Deadlock**: Two transactions each waiting for a lock the other holds. Avoided by always taking locks in the same order.
