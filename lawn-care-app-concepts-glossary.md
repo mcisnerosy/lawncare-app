@@ -284,4 +284,40 @@ Every keyword and concept encountered while building this project, defined plain
 
 ---
 
+# Phase 4: Client Portal
+
+**Authentication and authorization**: Authentication proves who you are. Authorization decides what you may do. Signing in is the first, being refused an admin page is the second.
+
+**RBAC (Role-Based Access Control)**: Granting access by role instead of by person. Here the roles are Admin and Client.
+
+**IDOR (Insecure Direct Object Reference)**: A flaw where changing an id in a request shows someone else's data. The query filters prevent it here.
+
+**Global query filter**: An EF Core condition added automatically to every query on a table. Used so clients can only load their own records.
+
+**Fallback policy**: The access rule ASP.NET Core applies to a route that doesn't state one. Set to admin only.
+
+**Race condition**: A bug that depends on timing. Two requests both see one free spot, and both take it.
+
+**Transaction**: A group of database changes that all succeed or all fail together.
+
+**Row lock (`SELECT ... FOR UPDATE`)**: Reserves a row until the transaction ends. Others who want to lock it wait their turn.
+
+**Pessimistic and optimistic locking**: Pessimistic makes others wait up front. Optimistic lets everyone proceed and rejects whoever finds the data changed. Booking is pessimistic, and answering a request is a simple optimistic check.
+
+**Unique constraint**: A database rule that forbids duplicates. Enough for one booking per slot, but it can't express "at most 4".
+
+**Deadlock**: Two transactions each waiting for a lock the other holds. Avoided by always taking locks in the same order.
+
+**Read committed**: PostgreSQL's default isolation level. Each statement sees everything committed before it started, which is why counting after getting the lock is accurate.
+
+**Conflict (409)**: The status for a valid request that clashes with the current state, such as a slot that just filled up.
+
+**One-time token**: A random secret that stops working after one use. Used for invitation links.
+
+**URL fragment**: The part of an address after `#`. Browsers keep it to themselves, so it never appears in server logs.
+
+**Integration test**: A test that runs several real parts together, here the whole API with a real PostgreSQL database.
+
+---
+
 *(more entries added as the project progresses)*

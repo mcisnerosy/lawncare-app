@@ -3,7 +3,7 @@
 Business management app for a lawn care company: clients, properties, jobs, and payments.
 
 - `LawnCareApp/`: ASP.NET Core Web API with EF Core and PostgreSQL
-- `web/`: React admin frontend, see [web/README.md](web/README.md)
+- `web/`: React frontend for the admin and for clients, see [web/README.md](web/README.md)
 
 ## Setup
 
@@ -28,6 +28,12 @@ dotnet ef database update --project LawnCareApp
 dotnet run --project LawnCareApp -- set-admin-password YOUR_USERNAME
 ```
 
+## Client logins
+
+Open a client's page, go to the portal access tab, and create a link to send them. It works once and expires in 7 days. The same link resets a forgotten password.
+
+`Booking` in `LawnCareApp/appsettings.json` sets how many visits fit in a morning or an afternoon, and the business's time zone.
+
 ## Maintenance commands
 
 - `dotnet run --project LawnCareApp -- set-admin-password <username>`: creates an admin, or resets a forgotten password and signs that account out everywhere
@@ -38,3 +44,5 @@ dotnet run --project LawnCareApp -- set-admin-password YOUR_USERNAME
 ```
 dotnet test LawnCareApp/tests/LawnCareApp.Tests
 ```
+
+PostgreSQL must be running. The tests create their own temporary databases and delete them afterwards. They connect to localhost as your system user, set `TEST_POSTGRES` to a connection string to change that.

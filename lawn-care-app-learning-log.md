@@ -873,4 +873,26 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 ---
 
+## 42. Phase 4: Client Portal
+
+**Two roles, locked by default.** Every account is an Admin or a Client, and the role travels inside the JWT. Each controller names the role it allows, and a route that forgets to is admin only. Accounts that existed before this phase became admins in the migration.
+
+**Clients only see their own data, enforced below the controllers.** `LawnCareDbContext` uses EF Core global query filters, which add a condition to every query. A new screen that forgets to check still can't leak another client's records. Tradeoff: the rule is invisible where queries are written, and raw SQL skips it. One query turns the filter off on purpose: counting how full a slot is has to include everyone's visits. It only returns counts, never details.
+
+**A request is a job with the status Requested, not a separate table.** The booking and the schedule entry are the same row, so they can't disagree. A request holds its spot until it is approved, declined, or cancelled. Approving changes the status only if it is still Requested, in a single statement, so an approval and a cancellation at the same moment can't both work.
+
+**Double bookings are prevented with row locks.** A slot is a date plus morning or afternoon, and holds 4 visits (`Booking:SlotCapacity`). A unique constraint can enforce one booking per slot but not "at most 4", so each slot has a row that a booking locks with `SELECT ... FOR UPDATE` before counting. Others wait, then count again and see the new booking. Everything happens in one transaction, so a failure leaves nothing behind. Locks are always taken in the same order, client then slot, which prevents deadlocks. The admin can still overfill a slot on purpose.
+
+**Invitations instead of open sign-up.** The admin creates a link that works once and expires in 7 days, and the client picks their own password. The same link type resets a forgotten password. Only the token's hash is stored, and it sits after the `#` in the address, which browsers never send to a server. Tradeoff: the admin sends it by hand, because the app can't send email.
+
+**Booking rules picked as defaults:** up to 30 days ahead, starting tomorrow, one visit per property per day, and at most 3 open requests per client so nobody can hold the whole calendar. "Today" uses the business's time zone (`Booking:TimeZone`), because the server's UTC date is already tomorrow during a US evening.
+
+**Generating visits twice at once no longer creates duplicates** (the gap left in Phase 2). It locks the property first.
+
+**Tests:** 78 in total. The new ones run against real PostgreSQL, because the in-memory database has no locks. One sends ten simultaneous requests for the last spot and expects exactly one winner. Each lock and the query filters were removed once to confirm that a test fails without them. CI now runs a PostgreSQL service.
+
+**Known limits:** job notes are private to the admin, so clients don't see them. Days off can't be blocked, so Sundays can be requested.
+
+---
+
 *(more entries added as the project progresses)*
