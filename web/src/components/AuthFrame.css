@@ -1,28 +1,19 @@
 .auth-page {
   display: grid;
-  place-items: center;
-  min-height: 100vh;
-  padding: 32px;
-  background: linear-gradient(60deg, #d9774a 25%, #2f6b47);
-}
-
-.auth-card {
-  display: grid;
   grid-template-columns: 2fr 3fr;
-  width: min(1080px, 100%);
-  min-height: 660px;
-  padding: 20px;
-  border-radius: 16px;
-  background: #f7f7f5;
+  min-height: 100vh;
+  padding: 0;
 }
 
+/* Darker at the top and bottom, so the white text is readable on any part of the photo. */
 .auth-picture {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 20px;
-  border-radius: 8px;
-  background: #143524 url("../assets/lawn.svg") center / cover;
+  padding: 32px;
+  background:
+    linear-gradient(rgba(6, 20, 13, 0.75), rgba(6, 20, 13, 0.1) 35%, rgba(6, 20, 13, 0.1) 60%, rgba(6, 20, 13, 0.75)),
+    #3d4a3f url("../assets/login.jpg") center / cover;
   color: #ffffff;
   font-family: Georgia, "Times New Roman", serif;
 }
@@ -112,21 +103,14 @@
 /* The picture becomes a banner above the form. */
 @media (max-width: 760px) {
   .auth-page {
-    padding: 16px;
-  }
-
-  .auth-card {
     grid-template-columns: 1fr;
-    min-height: 0;
-    padding: 12px;
+    grid-template-rows: auto 1fr;
   }
 
   .auth-picture {
-    min-height: 170px;
-    padding: 14px;
-    /* Darker, because the text sits right on top of the house here. */
-    background-color: #5d6b63;
-    background-blend-mode: multiply;
+    min-height: 200px;
+    padding: 20px;
+    background-position: center, center 75%;
   }
 
   .auth-brand img {
@@ -145,6 +129,7 @@
   }
 
   .auth-content {
-    padding: 12px 8px 16px;
+    justify-content: flex-start;
+    padding: 16px;
   }
 }

@@ -917,7 +917,7 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 ## 43. UI Refresh: New Sign-in Page
 
-**One frame for signing in and invitations.** `AuthFrame` draws the card, picture and title, so both pages match. The picture is our own SVG drawing, so there is no license to track, and it can be swapped for a real photo.
+**One frame for signing in and invitations.** `AuthFrame` draws the full-screen layout, picture and title, so both pages match. The photo (`web/src/assets/login.jpg`) is by Annie Spratt on Unsplash (https://unsplash.com/photos/EEgrny85f6w). The Unsplash License allows free commercial use without credit. It is stored in the project, so the page doesn't depend on another site.
 
 **Signing in always opens the dashboard.** Before, the app sent people back to the page they were on when they signed out. The cost: after a session expires, they also start from the dashboard.
 
