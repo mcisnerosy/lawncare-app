@@ -17,6 +17,12 @@
   padding: 12px var(--page-side);
 }
 
+/* Large letters have empty space on their left side. This lines them up with the text below. */
+.public-site h1,
+.public-site h2 {
+  margin-left: -0.03em;
+}
+
 .public-site h1 {
   font-size: clamp(2.25rem, 5vw, 3.75rem);
   line-height: 1;
@@ -35,7 +41,7 @@
 }
 
 .home-section h2 {
-  margin: 0;
+  margin-block: 0;
   font-size: clamp(1.75rem, 3.5vw, 2.5rem);
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -47,7 +53,7 @@
 }
 
 .home-section .contact-links {
-  margin-top: 8px;
+  margin-top: 16px;
 }
 
 .home-drawing {
@@ -63,8 +69,9 @@
   border-bottom: 3px solid var(--ink);
 }
 
+/* Every header starts at the same distance from the line above it. */
 .is-split .home-text {
-  align-self: center;
+  align-self: start;
 }
 
 .is-split .home-drawing {
