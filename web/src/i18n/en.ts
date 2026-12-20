@@ -90,7 +90,7 @@ export const en: Translations = {
     cancelFailed: "Couldn't cancel. It may have already been answered.", visitDate: "Visit date",
   },
   availability: {
-    help: "Tap a day to close it to client requests. You can still schedule jobs yourself.",
+    help: "Choose a day to open or close its times. Clients can't request closed times, but you can still schedule jobs.",
     allOpen: "Open all day", partlyClosed: "Partly closed",
     bars: "Bars: morning, afternoon and evening. A filled bar is open.", closedFor: "closed {{periods}}",
     open: "Open", closed: "Closed",

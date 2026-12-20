@@ -87,7 +87,7 @@ export const es = {
     cancelFailed: "No se pudo cancelar. Es posible que ya la hayan respondido.", visitDate: "Fecha de visita",
   },
   availability: {
-    help: "Toca un día para cerrarlo a las solicitudes de clientes. Tú puedes seguir programando trabajos.",
+    help: "Elige un día para abrir o cerrar sus horarios. Los clientes no pueden solicitar los horarios cerrados, pero tú puedes seguir programando trabajos.",
     allOpen: "Todo el día abierto", partlyClosed: "Una parte cerrada",
     bars: "Barras: mañana, tarde y noche. Una barra llena está abierta.", closedFor: "cerrado {{periods}}",
     open: "Abierto", closed: "Cerrado",

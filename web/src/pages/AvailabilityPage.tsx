@@ -19,6 +19,7 @@ export function AvailabilityPage()
   const runOnce = useSingleAction();
   const [days, setDays] = useState<DayAvailability[]>();
   const [hasLoadError, setHasLoadError] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [date, setDate] = useState<string>();
 
   const load = useCallback(() =>
@@ -29,12 +30,19 @@ export function AvailabilityPage()
 
   useEffect(load, [load]);
 
+  // The retry button disappears when pressed, so focus moves to the page first.
+  function retry()
+  {
+    document.getElementById("main")?.focus();
+    load();
+  }
+
   if (hasLoadError)
   {
     return (
       <div role="alert">
         <p>{t("errors.load")}</p>
-        <button type="button" className="primary-button" onClick={load}>{t("actions.retry")}</button>
+        <button type="button" className="primary-button" onClick={retry}>{t("actions.retry")}</button>
       </div>
     );
   }
@@ -56,6 +64,8 @@ export function AvailabilityPage()
 
   async function save(day: string, closedPeriods: VisitPeriod[])
   {
+    setIsSaving(true);
+
     try
     {
       await setClosedPeriods(day, closedPeriods);
@@ -64,6 +74,10 @@ export function AvailabilityPage()
     {
       announceError(t("errors.generic"));
       return;
+    }
+    finally
+    {
+      setIsSaving(false);
     }
 
     setDays((current) => current?.map((item) => item.date === day ? { ...item, closedPeriods } : item));
@@ -93,6 +107,7 @@ export function AvailabilityPage()
                 <RowAction
                   label={t(isClosed ? "availability.openIt" : "availability.closeIt")}
                   subject={label}
+                  isBusy={isSaving}
                   onClick={() => runOnce(() => save(day, isClosed
                     ? closed.filter((other) => other !== period)
                     : [...closed, period]))}
@@ -104,6 +119,7 @@ export function AvailabilityPage()
         <button
           type="button"
           className="primary-button"
+          aria-disabled={isSaving}
           onClick={() => runOnce(() => save(day, isAllClosed ? [] : [...visitPeriods]))}
         >
           {t(isAllClosed ? "availability.openDay" : "availability.closeDay")}
@@ -119,6 +135,12 @@ export function AvailabilityPage()
 
       <div className="availability">
         <div>
+          <ul className="calendar-legend">
+            {legend.map(({ closed, text }) => (
+              <li key={text} className={dayStatus(closed)}><span><PeriodBars closed={closed} /></span>{text}</li>
+            ))}
+          </ul>
+          <p className="cell-note">{t("availability.bars")}</p>
           <Calendar
             label={t("portal.day")}
             openDates={days.map((day) => day.date)}
@@ -126,12 +148,6 @@ export function AvailabilityPage()
             onChange={setDate}
             closedPeriodsOf={(day) => closedByDate.get(day) ?? []}
           />
-          <ul className="calendar-legend">
-            {legend.map(({ closed, text }) => (
-              <li key={text} className={dayStatus(closed)}><span><PeriodBars closed={closed} /></span>{text}</li>
-            ))}
-          </ul>
-          <p className="cell-note">{t("availability.bars")}</p>
         </div>
         {date && renderDay(date, closedByDate.get(date) ?? [])}
       </div>

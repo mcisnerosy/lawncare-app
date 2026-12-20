@@ -117,7 +117,8 @@ section {
   background: var(--accent-hover);
 }
 
-.primary-button[aria-disabled="true"] {
+.primary-button[aria-disabled="true"],
+.text-button[aria-disabled="true"] {
   opacity: 0.7;
 }
 

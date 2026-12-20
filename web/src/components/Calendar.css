@@ -68,6 +68,12 @@
   background: var(--day-color);
 }
 
+.choice .day-open:hover span,
+.choice .day-partial:hover span,
+.choice .day-closed:hover span {
+  background: var(--day-color);
+}
+
 /* Choosing a day keeps its color and adds a thick border. */
 .choice .day-open input:checked + span,
 .choice .day-partial input:checked + span,
