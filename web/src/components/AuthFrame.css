@@ -16,7 +16,6 @@
     linear-gradient(rgba(6, 20, 13, 0.75), rgba(6, 20, 13, 0.1) 35%, rgba(6, 20, 13, 0.1) 60%, rgba(6, 20, 13, 0.75)),
     #3d4a3f url("../assets/login.jpg") center / cover;
   color: #ffffff;
-  font-family: Georgia, "Times New Roman", serif;
 }
 
 .auth-picture .brand {
@@ -35,7 +34,9 @@
 .auth-slogan {
   margin: 0 0 24px;
   font-size: 1.75rem;
+  font-weight: 700;
   line-height: 1.3;
+  letter-spacing: -0.02em;
   text-align: center;
 }
 

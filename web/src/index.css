@@ -111,7 +111,6 @@ section {
   display: inline-block;
   padding: 9px 16px;
   border: none;
-  border-radius: 6px;
   background: var(--accent);
   color: #ffffff;
   font-size: 0.875rem;
@@ -238,7 +237,6 @@ section {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--input-border);
-  border-radius: 6px;
   background: var(--bg);
 }
 
@@ -415,22 +413,26 @@ section {
 .tab-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 28px;
   margin-bottom: 28px;
 }
 
 .tab-list button {
-  padding: 8px 14px;
+  padding: 8px 0;
   border: none;
-  border-radius: 6px;
   background: none;
-  font-weight: 600;
+  color: var(--muted);
+  font-weight: 500;
   cursor: pointer;
 }
 
+.tab-list button:hover,
 .tab-list [aria-selected="true"] {
-  background: var(--accent);
-  color: #ffffff;
+  color: var(--ink);
+}
+
+.tab-list [aria-selected="true"] {
+  font-weight: 700;
 }
 
 /* Narrow screens: each table row becomes a card with its column names inline. */

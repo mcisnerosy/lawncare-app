@@ -25,7 +25,6 @@
 
 .top-nav-links a {
   padding: 8px 12px;
-  border-radius: 6px;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--muted);
@@ -33,9 +32,12 @@
 
 /* React Router sets aria-current on the link for the open page. */
 .top-nav-links [aria-current="page"] {
-  background: #e6f0ea;
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.top-nav-links a:hover {
+  color: var(--ink);
 }
 
 .top-nav-actions {
