@@ -8,10 +8,9 @@ export const es = {
   },
   home: {
     intro: "Cuidado de césped y jardines en el noroeste de Arkansas.",
-    services: { label: "Servicios", text: "Corte de césped, control de maleza y jardinería." },
+    services: { label: "Servicios", text: "Corte de césped, control de maleza y jardinería, una sola vez o de forma regular." },
     area: { label: "Zona", text: "Springdale, Fayetteville, Johnson, Tontitown, Bentonville, Rogers y Lowell." },
     hours: { label: "Horario", text: "Lunes a sábado, de 7 am a 9 pm." },
-    visits: { label: "Visitas", text: "Una sola vez, cada semana o cada dos semanas." },
     start: {
       label: "Para empezar",
       text: "Llama o escribe y dinos dónde está tu propiedad. Te enviamos una invitación al portal, donde eliges el día de tu visita.",

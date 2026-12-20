@@ -18,45 +18,20 @@
 }
 
 .public-site h1 {
-  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
   line-height: 1;
   letter-spacing: -0.035em;
 }
 
 /* Home */
 
-/* One word per line, as wide as the page. */
-.public-site .company-name {
-  width: min-content;
-  font-size: min(14.5vw, 12rem);
-  line-height: 0.92;
-  letter-spacing: -0.05em;
-}
-
-/* The bottom line is the ground the mower stands on. */
 .home-intro {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px 64px;
-  margin-top: 40px;
-  border-bottom: 3px solid var(--ink);
-}
-
-.home-intro > div {
-  max-width: 460px;
-  padding-bottom: 40px;
-  font-size: 1.375rem;
-  line-height: 1.4;
+  margin: 20px 0 48px;
+  font-size: 1.25rem;
 }
 
 .home-intro p {
   margin: 0;
-}
-
-.home-intro img {
-  display: block;
-  width: min(50%, 520px);
 }
 
 /* Rows with a name on the left and the details on the right. */
@@ -69,9 +44,9 @@
   display: grid;
   grid-template-columns: 1fr 2fr;
   gap: 8px 48px;
-  padding: 28px 0;
+  padding: 24px 0;
   border-bottom: 1px solid var(--border);
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   line-height: 1.5;
 }
 
@@ -93,17 +68,18 @@
 }
 
 .about > div {
-  max-width: 720px;
+  max-width: 640px;
 }
 
 .about p {
-  margin: 32px 0 0;
-  font-size: 1.5rem;
+  margin: 28px 0 0;
+  font-size: 1.25rem;
   line-height: 1.5;
 }
 
-.about img {
-  width: min(30%, 320px);
+.about svg {
+  width: min(30%, 280px);
+  flex-shrink: 0;
 }
 
 /* Questions */
@@ -121,9 +97,9 @@
   padding-bottom: 32px;
 }
 
-.faq-title img {
+.faq-title svg {
   display: block;
-  width: min(34%, 260px);
+  width: min(34%, 220px);
 }
 
 .contact-links {
@@ -145,7 +121,7 @@
 }
 
 .home-intro .contact-links {
-  margin-top: 16px;
+  margin-top: 8px;
 }
 
 .public-footer {
@@ -170,25 +146,9 @@
     padding-block: 32px 64px;
   }
 
-  .home-intro {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .home-intro > div {
-    padding: 0;
-    font-size: 1.25rem;
-  }
-
-  .home-intro img {
-    align-self: flex-end;
-    width: min(88%, 400px);
-  }
-
   .public-rows > div {
     grid-template-columns: 1fr;
     padding: 20px 0;
-    font-size: 1.125rem;
   }
 
   .about {
@@ -197,10 +157,10 @@
 
   .about p {
     margin-top: 24px;
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
 
-  .about img {
+  .about svg {
     align-self: flex-end;
     width: 160px;
   }

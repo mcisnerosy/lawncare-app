@@ -1,0 +1,133 @@
+/* Without animations, every drawing shows its last frame. Each animation ends
+   within 5 seconds, so nothing keeps moving while someone reads. */
+
+.mowing-scene {
+  --mower-width: 300px;
+  --wheel-turns: 4;
+
+  position: relative;
+  height: calc(var(--mower-width) * 0.6);
+  border-bottom: 3px solid var(--ink);
+  /* The mower starts outside the left edge. */
+  overflow: hidden;
+}
+
+.cut-grass,
+.tall-grass,
+.mower-track {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+/* The picture has an empty bottom row, hidden here, or a faint line shows above the grass. */
+.cut-grass,
+.tall-grass {
+  bottom: -1px;
+  background: url("../assets/lawn.svg") repeat-x left bottom;
+}
+
+.cut-grass {
+  height: 9px;
+  background-size: 240px 9px;
+}
+
+/* Only the grass ahead of the mower's blades is still tall. */
+.tall-grass {
+  height: 44px;
+  background-size: 240px 44px;
+  clip-path: inset(0 0 0 calc(100% - var(--mower-width) * 0.24));
+}
+
+.mower {
+  display: block;
+  width: var(--mower-width);
+  margin-left: auto;
+}
+
+.back-wheel,
+.front-wheel,
+.pump {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.grass-clipping {
+  transform-origin: 30% 100%;
+}
+
+@media (max-width: 760px) {
+  .mowing-scene {
+    --mower-width: 210px;
+    --wheel-turns: 2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The same timing for all four keeps the cut right under the mower. */
+  .mower-track,
+  .tall-grass,
+  .back-wheel,
+  .front-wheel {
+    animation: 4.5s cubic-bezier(0.35, 0, 0.45, 1) 0.3s backwards;
+  }
+
+  .mower-track {
+    animation-name: drive;
+  }
+
+  .tall-grass {
+    animation-name: cut;
+  }
+
+  .back-wheel,
+  .front-wheel {
+    animation-name: roll;
+  }
+
+  /* The small wheel turns more often to cover the same ground. */
+  .front-wheel {
+    --wheel-turns: 10;
+  }
+
+  .grass-clipping {
+    animation: grow 1.2s ease-out backwards, sway 1.8s ease-in-out 1.2s 2;
+  }
+
+  .pump {
+    animation: pump 0.8s ease-in-out 0.3s 3;
+  }
+
+  .spray {
+    stroke-dasharray: 30;
+    animation: spray 0.5s ease-out 2.7s 4 backwards;
+  }
+}
+
+@keyframes drive {
+  from { transform: translateX(-100%); }
+}
+
+@keyframes cut {
+  from { clip-path: inset(0 0 0 calc(0% - var(--mower-width) * 0.24)); }
+}
+
+@keyframes roll {
+  from { transform: rotate(calc(var(--wheel-turns) * -1turn)); }
+}
+
+@keyframes grow {
+  from { transform: scaleY(0); }
+}
+
+@keyframes sway {
+  25% { transform: rotate(4deg); }
+  75% { transform: rotate(-4deg); }
+}
+
+@keyframes pump {
+  50% { transform: translateY(34px); }
+}
+
+@keyframes spray {
+  from { stroke-dashoffset: 30; }
+}

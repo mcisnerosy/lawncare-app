@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import sprayer from "../assets/sprayer.svg";
+import { Sprayer } from "../components/Drawings";
 import { useTitle } from "../data/useTitle";
 
 const questions = ["join", "time", "confirmed", "cancel", "pay"] as const;
@@ -13,7 +13,7 @@ export function FaqPage()
     <>
       <div className="faq-title">
         <h1>{t("nav.faq")}</h1>
-        <img src={sprayer} alt="" />
+        <Sprayer />
       </div>
 
       <dl className="public-rows">

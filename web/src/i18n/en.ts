@@ -11,10 +11,9 @@ export const en: Translations = {
   },
   home: {
     intro: "Lawn and garden care in Northwest Arkansas.",
-    services: { label: "Services", text: "Mowing, weed control and landscaping." },
+    services: { label: "Services", text: "Mowing, weed control and landscaping, one time or on a regular schedule." },
     area: { label: "Area", text: "Springdale, Fayetteville, Johnson, Tontitown, Bentonville, Rogers and Lowell." },
     hours: { label: "Hours", text: "Monday to Saturday, 7 am to 9 pm." },
-    visits: { label: "Visits", text: "One time, every week or every two weeks." },
     start: {
       label: "Getting started",
       text: "Call or write and tell us where your property is. We send you an invitation to the portal, where you pick the day of your visit.",
