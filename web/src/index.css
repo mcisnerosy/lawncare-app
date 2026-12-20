@@ -6,6 +6,9 @@
   --input-border: #85827a;
   --bg: #ffffff;
 
+  /* The closest match to the C in the logo. */
+  --logo-font: "Libre Baskerville", Georgia, serif;
+
   --accent: #2f6b47;
   --accent-hover: #255a3a;
 

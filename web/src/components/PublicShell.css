@@ -21,12 +21,13 @@
 .public-site h1,
 .public-site h2 {
   margin-left: -0.03em;
+  font-family: var(--logo-font);
 }
 
 .public-site h1 {
-  font-size: clamp(2.25rem, 5vw, 3.75rem);
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
 }
 
 /* Home */
@@ -42,9 +43,9 @@
 
 .home-section h2 {
   margin-block: 0;
-  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.5rem, 3vw, 2.125rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .home-section p {

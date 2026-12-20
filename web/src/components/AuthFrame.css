@@ -34,6 +34,7 @@
 .auth-slogan {
   margin: 0 0 24px;
   font-size: 1.75rem;
+  font-family: var(--logo-font);
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.02em;
@@ -81,8 +82,10 @@
 }
 
 .auth-content h1 {
+  font-family: var(--logo-font);
+  letter-spacing: -0.02em;
   margin-bottom: 36px;
-  font-size: 2.25rem;
+  font-size: 2rem;
   line-height: 1.2;
   text-align: center;
 }
