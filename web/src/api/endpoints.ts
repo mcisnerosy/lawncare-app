@@ -1,6 +1,7 @@
 import { apiFetch } from "./client";
 import type {
-  AccessToken, Client, ClientInput, Job, JobInput, Payment, PaymentInput, Property, PropertyInput,
+  AccessToken, Client, ClientInput, Invitation, Job, JobInput, Payment, PaymentInput, Portal, PortalVisit,
+  Property, PropertyInput, Slot, VisitRequest,
 } from "./types";
 
 export const login = (username: string, password: string) =>
@@ -10,6 +11,12 @@ export const logout = () => apiFetch<void>("/api/auth/logout", "POST");
 
 export const changePassword = (currentPassword: string, newPassword: string) =>
   apiFetch<AccessToken>("/api/auth/change-password", "POST", { currentPassword, newPassword });
+
+export const checkInvitation = (token: string) =>
+  apiFetch<Invitation>("/api/auth/check-invitation", "POST", { token });
+
+export const acceptInvitation = (token: string, password: string, username: string | null) =>
+  apiFetch<AccessToken>("/api/auth/accept-invitation", "POST", { token, password, username });
 
 // All four resources share the same routes. Updates leave out the parent id
 // because the API does not allow moving a record to another parent.
@@ -30,3 +37,15 @@ export const paymentsApi = createResource<Payment, PaymentInput & { jobId: numbe
 
 export const generateOccurrences = (jobId: number, count: number) =>
   apiFetch<Job[]>(`/api/jobs/${jobId}/generate-occurrences`, "POST", { count });
+
+export const answerRequest = (jobId: number, answer: "approve" | "decline") =>
+  apiFetch<void>(`/api/jobs/${jobId}/${answer}`, "POST");
+
+export const createInvitation = (clientId: number) =>
+  apiFetch<{ token: string }>(`/api/clients/${clientId}/invitation`, "POST");
+
+// Client portal
+export const getPortal = () => apiFetch<Portal>("/api/portal");
+export const getOpenSlots = () => apiFetch<Slot[]>("/api/portal/slots");
+export const requestVisit = (request: VisitRequest) => apiFetch<PortalVisit>("/api/portal/visits", "POST", request);
+export const cancelVisit = (visitId: number) => apiFetch<void>(`/api/portal/visits/${visitId}/cancel`, "POST");

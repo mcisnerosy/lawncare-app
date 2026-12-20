@@ -3,14 +3,14 @@ import { useTranslation } from "react-i18next";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { PageHeader } from "../components/PageHeader";
-import { useAdmin } from "../data/adminData";
+import { useShell } from "../data/shell";
 import { EntityForm } from "../forms/EntityForm";
 
 export function PasswordPage()
 {
   const { t } = useTranslation();
   const { changePassword } = useAuth();
-  const { announce } = useAdmin();
+  const { announce } = useShell();
   // Changing the key rebuilds the form, which empties the password fields.
   const [formKey, setFormKey] = useState(0);
 

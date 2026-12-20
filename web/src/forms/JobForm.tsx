@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { jobsApi } from "../api/endpoints";
-import { jobStatuses, recurrencePatterns, type Job, type JobInput } from "../api/types";
+import { jobStatuses, recurrencePatterns, visitPeriods, type Job, type JobInput } from "../api/types";
 import { useAdmin } from "../data/adminData";
 import { isoDateFromToday } from "../i18n/format";
 import { EntityForm, type Field } from "./EntityForm";
@@ -24,7 +24,10 @@ export function JobForm({ job, defaultPropertyId, close }: JobFormProps)
   // New jobs always start as Scheduled, so the status choice only appears when editing.
   const statusField: Field = {
     name: "status", label: t("fields.status"), type: "select", defaultValue: job?.status,
-    options: jobStatuses.map((status) => ({ value: status, label: t(`status.${status}`) })),
+    // Requested and Declined belong to client requests, so only those jobs offer them.
+    options: jobStatuses
+      .filter((status) => status === job?.status || !["Requested", "Declined"].includes(status))
+      .map((status) => ({ value: status, label: t(`status.${status}`) })),
   };
 
   return (
@@ -35,6 +38,10 @@ export function JobForm({ job, defaultPropertyId, close }: JobFormProps)
           name: "scheduledDate", label: t("fields.date"), type: "date",
           defaultValue: job?.scheduledDate ?? isoDateFromToday(),
         },
+        {
+          name: "period", label: t("fields.period"), type: "select", defaultValue: job?.period ?? "Morning",
+          options: visitPeriods.map((period) => ({ value: period, label: t(`period.${period}`) })),
+        },
         ...(job ? [statusField] : []),
         {
           name: "recurrence", label: t("fields.recurrence"), type: "select", defaultValue: job?.recurrence ?? "None",
@@ -44,9 +51,9 @@ export function JobForm({ job, defaultPropertyId, close }: JobFormProps)
       ]}
       submitLabel={t("actions.save")}
       onCancel={close}
-      onSubmit={async ({ propertyId, scheduledDate, status, recurrence, notes }) =>
+      onSubmit={async ({ propertyId, scheduledDate, period, status, recurrence, notes }) =>
       {
-        const input = { scheduledDate, status: status ?? "Scheduled", recurrence, notes: notes || null } as JobInput;
+        const input = { scheduledDate, period, status: status ?? "Scheduled", recurrence, notes: notes || null } as JobInput;
         await (job ? jobsApi.update(job.id, input) : jobsApi.create({ ...input, propertyId: Number(propertyId) }));
         close();
         await refresh(t("notice.saved"));

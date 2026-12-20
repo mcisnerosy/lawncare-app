@@ -1,7 +1,7 @@
-import { useOutletContext } from "react-router-dom";
 import { clientsApi, jobsApi, paymentsApi, propertiesApi } from "../api/endpoints";
 import type { Client, Job, Payment, Property } from "../api/types";
 import { formatDate } from "../i18n/format";
+import { useShell } from "./shell";
 
 export interface AdminData {
   clients: Client[];
@@ -49,7 +49,9 @@ export async function loadAdminData(): Promise<AdminData>
   return {
     clients: clients.sort((a, b) => clientName(a.id).localeCompare(clientName(b.id))),
     properties: properties.sort((a, b) => propertyName(a.id).localeCompare(propertyName(b.id))),
-    jobs: jobs.sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate)),
+    jobs: jobs.sort((a, b) =>
+      // Morning sorts before Afternoon because the names are compared in reverse.
+      a.scheduledDate.localeCompare(b.scheduledDate) || b.period.localeCompare(a.period)),
     payments: payments.sort((a, b) => b.paidOn.localeCompare(a.paidOn)),
     unpaidJobs: jobs.filter((job) => job.status === "Completed" && !paidJobIds.has(job.id)),
     clientName,
@@ -58,12 +60,4 @@ export async function loadAdminData(): Promise<AdminData>
   };
 }
 
-export interface AdminContext {
-  data: AdminData;
-  // Reloads the shared data after a change and announces the result.
-  refresh: (message: string) => Promise<void>;
-  announce: (message: string) => void;
-  announceError: (message: string) => void;
-}
-
-export const useAdmin = () => useOutletContext<AdminContext>();
+export const useAdmin = () => useShell<AdminData>();

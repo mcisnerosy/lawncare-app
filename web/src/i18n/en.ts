@@ -2,7 +2,7 @@ import type { Translations } from "./es";
 
 // Typed against the Spanish file, so a missing translation fails the build.
 export const en: Translations = {
-  app: { adminPanel: "Admin panel", skipToContent: "Skip to content", loading: "Loading data" },
+  app: { skipToContent: "Skip to content", loading: "Loading data" },
   nav: {
     main: "Main", dashboard: "Dashboard", clients: "Clients", properties: "Properties",
     jobs: "Jobs", payments: "Payments", new: "New", logout: "Sign out", password: "Password",
@@ -18,6 +18,7 @@ export const en: Translations = {
   dashboard: {
     activeJobs: "Active jobs", overdue: "Overdue payments", nothingOverdue: "Nothing overdue.",
     thisWeek: "Jobs today and this week", nothingThisWeek: "Nothing scheduled this week.",
+    requests: "Requests to answer",
   },
   clients: {
     new: "New client", edit: "Client details", delete: "Delete client", back: "Back to clients",
@@ -43,13 +44,18 @@ export const en: Translations = {
     zipCode: "ZIP code", accessNotes: "Access notes", property: "Property", date: "Date",
     status: "Status", recurrence: "Recurrence", notes: "Notes", job: "Job", amount: "Amount",
     method: "Method", paidOn: "Payment date", actions: "Actions",
+    period: "Time of day",
     optional: "{{label}} (optional)", choose: "Choose an option",
   },
   actions: {
     save: "Save", cancel: "Cancel", delete: "Delete", edit: "Edit", view: "View",
     complete: "Complete", generate: "Generate", registerPayment: "Record payment", retry: "Try again",
+    approve: "Approve", decline: "Decline",
   },
-  status: { Scheduled: "Scheduled", Completed: "Completed", Cancelled: "Cancelled" },
+  status: {
+    Requested: "Requested", Scheduled: "Scheduled", Completed: "Completed", Cancelled: "Cancelled", Declined: "Declined",
+  },
+  period: { Morning: "morning", Afternoon: "afternoon" },
   recurrence: { None: "Does not repeat", Weekly: "Every week", Biweekly: "Every two weeks" },
   method: { Cash: "Cash", Venmo: "Venmo", Check: "Check", Zelle: "Zelle", DirectDeposit: "Direct deposit" },
   confirm: {
@@ -59,8 +65,40 @@ export const en: Translations = {
   notice: {
     saved: "Changes saved.", deleted: "Record deleted.", completed: "Job completed.",
     generated_one: "{{count}} visit created.", generated_other: "{{count}} visits created.",
+    approved: "Request approved.", declined: "Request declined.",
+    answerFailed: "Couldn't answer. The client may have cancelled it.",
+  },
+  portal: {
+    title: "Hello, {{name}}", visits: "My visits", request: "Request a visit", upcoming: "Upcoming visits",
+    nothingUpcoming: "You have no upcoming visits.", past: "Past visits", nothingPast: "No past visits yet.",
+    noProperties: "You don't have a property on file yet. Contact us to add it.",
+    requestHelp: "Choose an open time. We hold it for you until the visit is confirmed.",
+    when: "Day and time", message: "Message", send: "Send request", sent: "Request sent.",
+    cancel: "Cancel request", cancelled: "Request cancelled.",
+    cancelFailed: "Couldn't cancel. It may have already been answered.", visitDate: "Visit date",
+  },
+  booking: {
+    PropertyNotFound: "That property wasn't found.", DateUnavailable: "That date isn't available.",
+    PropertyAlreadyBooked: "This property already has a visit that day.",
+    TooManyRequests: "You already have 3 open requests. Wait for an answer or cancel one.",
+    SlotFull: "That time just filled up. Choose another.",
+  },
+  invite: {
+    title: "Portal access", hasLogin: "This client already has portal access.",
+    noLogin: "This client doesn't have portal access yet.", create: "Create invitation link",
+    reset: "Create password reset link", link: "Link for the client",
+    help: "Send it only to this client. It works once and expires in 7 days. A new link replaces the old one.",
+    copy: "Copy link", created: "Link created.", copied: "Link copied.",
+    copyFailed: "Couldn't copy. Select the link and copy it.",
+  },
+  invitation: {
+    title: "Create your login", username: "Choose a username",
+    newHelp: "Hello, {{name}}. Choose a username and password to see your visits.",
+    resetHelp: "Choose a new password. Your username is {{username}}.",
+    invalid: "This link isn't valid or was already used. Ask for a new one.",
   },
   errors: {
+    username: "Not available. Try another username with letters and numbers, no spaces.",
     required: "Fill in this field.", email: "Enter a valid email, for example ana@mail.com.",
     phone: "Enter a valid phone number, for example 574-555-0123.", state: "Use 2 letters, for example IN.",
     zipCode: "Use 5 digits, for example 46556.", amount: "Enter an amount between 0.01 and 100,000.",

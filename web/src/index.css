@@ -10,6 +10,7 @@
   --accent-hover: #255a3a;
 
   /* Every text color here is at least 4.5:1 on white, the WCAG AA minimum. */
+  --status-requested: #1f5f8b;
   --status-scheduled: #7f620a;
   --status-completed: #2f6b47;
   --status-cancelled: #9c5233;
@@ -185,6 +186,10 @@ section {
   font-weight: 600;
 }
 
+.status-requested {
+  color: var(--status-requested);
+}
+
 .status-scheduled {
   color: var(--status-scheduled);
 }
@@ -193,7 +198,8 @@ section {
   color: var(--status-completed);
 }
 
-.status-cancelled {
+.status-cancelled,
+.status-declined {
   color: var(--status-cancelled);
 }
 
@@ -239,6 +245,10 @@ section {
   align-items: center;
   gap: 20px;
   margin-top: 20px;
+}
+
+.invite-link {
+  margin-top: 24px;
 }
 
 /* Dialogs */

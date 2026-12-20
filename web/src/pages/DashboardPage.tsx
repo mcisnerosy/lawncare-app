@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { JobTable } from "../components/JobTable";
 import { PageHeader } from "../components/PageHeader";
 import { StatusText } from "../components/StatusText";
 import { useAdmin } from "../data/adminData";
@@ -13,8 +14,9 @@ export function DashboardPage()
   const today = isoDateFromToday();
   const weekFromNow = isoDateFromToday(7);
 
+  const requests = data.jobs.filter((job) => job.status === "Requested");
   const jobsThisWeek = data.jobs.filter((job) =>
-    job.status !== "Cancelled" && job.scheduledDate >= today && job.scheduledDate <= weekFromNow);
+    (job.status === "Scheduled" || job.status === "Completed") && job.scheduledDate >= today && job.scheduledDate <= weekFromNow);
 
   const counters = [
     { label: t("nav.clients"), value: data.clients.length },
@@ -35,6 +37,13 @@ export function DashboardPage()
           </div>
         ))}
       </dl>
+
+      {requests.length > 0 && (
+        <section>
+          <h2>{t("dashboard.requests")}</h2>
+          <JobTable jobs={requests} />
+        </section>
+      )}
 
       <section>
         <h2>{t("dashboard.overdue")}</h2>
@@ -61,7 +70,7 @@ export function DashboardPage()
         <ul className="row-list">
           {jobsThisWeek.map((job) => (
             <li key={job.id}>
-              <span>{formatDate(job.scheduledDate)}, {data.propertyName(job.propertyId)}</span>
+              <span>{formatDate(job.scheduledDate)}, {t(`period.${job.period}`)}, {data.propertyName(job.propertyId)}</span>
               <StatusText status={job.status} />
             </li>
           ))}

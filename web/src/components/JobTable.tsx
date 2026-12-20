@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { generateOccurrences, jobsApi } from "../api/endpoints";
+import { answerRequest, generateOccurrences, jobsApi } from "../api/endpoints";
 import type { Job } from "../api/types";
 import { useAdmin } from "../data/adminData";
 import { DeleteDialog } from "../forms/DeleteDialog";
@@ -36,6 +36,22 @@ export function JobTable({ jobs }: { jobs: Job[] })
     await refresh(t("notice.completed"));
   }
 
+  async function answer(job: Job, choice: "approve" | "decline")
+  {
+    try
+    {
+      await answerRequest(job.id, choice);
+    }
+    catch
+    {
+      // The client may have just cancelled, so the list is reloaded too.
+      await refresh(t("notice.answerFailed"));
+      return;
+    }
+
+    await refresh(t(choice === "approve" ? "notice.approved" : "notice.declined"));
+  }
+
   function renderActions(job: Job)
   {
     const subject = data.jobName(job.id);
@@ -43,6 +59,12 @@ export function JobTable({ jobs }: { jobs: Job[] })
 
     return (
       <div className="row-actions">
+        {job.status === "Requested" && (
+          <>
+            <RowAction label={t("actions.approve")} subject={subject} onClick={() => answer(job, "approve")} />
+            <RowAction label={t("actions.decline")} subject={subject} onClick={() => answer(job, "decline")} />
+          </>
+        )}
         {job.status === "Scheduled" && (
           <RowAction label={t("actions.complete")} subject={subject} onClick={() => complete(job)} />
         )}
@@ -66,7 +88,7 @@ export function JobTable({ jobs }: { jobs: Job[] })
         rows={jobs}
         rowKey={(job) => job.id}
         columns={[
-          { header: t("fields.date"), cell: (job) => formatDate(job.scheduledDate) },
+          { header: t("fields.date"), cell: (job) => `${formatDate(job.scheduledDate)}, ${t(`period.${job.period}`)}` },
           {
             header: t("fields.property"),
             cell: (job) => <>{data.propertyName(job.propertyId)}{job.notes && <span className="cell-note">{job.notes}</span>}</>,

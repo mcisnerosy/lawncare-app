@@ -1,6 +1,6 @@
-# Admin frontend
+# Frontend
 
-React and TypeScript app for the lawn care API.
+React and TypeScript app for the lawn care API. Admins and clients sign in at the same place and see different screens.
 
 ## Run
 
