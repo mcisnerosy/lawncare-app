@@ -16,6 +16,15 @@ public record TestClient(HttpClient Browser, int ClientId, int PropertyId);
 // anything that depends on real locks and transactions, which the in-memory one lacks.
 public class PostgresFixture : IAsyncLifetime
 {
+    // The nth upcoming day clients can book, so tests pass on any day of the week.
+    public static DateOnly OpenDay(int n)
+    {
+        var today = DateTime.UtcNow.ToDateOnly();
+
+        return Enumerable.Range(1, 30).Select(today.AddDays)
+            .Where(date => date.DayOfWeek != DayOfWeek.Sunday).ElementAt(n - 1);
+    }
+
     public ApiFactory Factory { get; private set; } = null!;
 
     public async Task InitializeAsync()

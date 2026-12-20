@@ -30,7 +30,7 @@ public class BookingTests(PostgresFixture app) : IClassFixture<PostgresFixture>
     [Fact]
     public async Task SimultaneousRequests_ForTheLastSpot_HaveExactlyOneWinner()
     {
-        var date = Today.AddDays(5);
+        var date = PostgresFixture.OpenDay(5);
         var clients = new List<TestClient>();
 
         for (int i = 0; i < 10; i++)
@@ -57,8 +57,8 @@ public class BookingTests(PostgresFixture app) : IClassFixture<PostgresFixture>
         var client = await app.AddClientAsync();
 
         var responses = await Task.WhenAll(
-            RequestVisitAsync(client, Today.AddDays(6), VisitPeriod.Morning),
-            RequestVisitAsync(client, Today.AddDays(6), VisitPeriod.Afternoon));
+            RequestVisitAsync(client, PostgresFixture.OpenDay(6), VisitPeriod.Morning),
+            RequestVisitAsync(client, PostgresFixture.OpenDay(6), VisitPeriod.Afternoon));
 
         Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Created);
         Assert.Equal("PropertyAlreadyBooked",
@@ -68,7 +68,7 @@ public class BookingTests(PostgresFixture app) : IClassFixture<PostgresFixture>
     [Fact]
     public async Task DecliningARequest_FreesItsSpot()
     {
-        var date = Today.AddDays(7);
+        var date = PostgresFixture.OpenDay(7);
         var first = await app.AddClientAsync();
         var second = await app.AddClientAsync();
         var admin = await app.SignInAdminAsync();
@@ -86,7 +86,7 @@ public class BookingTests(PostgresFixture app) : IClassFixture<PostgresFixture>
     {
         var client = await app.AddClientAsync();
         var admin = await app.SignInAdminAsync();
-        var jobId = await app.AddJobAsync(client.PropertyId, Today.AddDays(8), JobStatus.Requested);
+        var jobId = await app.AddJobAsync(client.PropertyId, PostgresFixture.OpenDay(8), JobStatus.Requested);
 
         var responses = await Task.WhenAll(
             admin.PostAsync($"/api/jobs/{jobId}/approve", null),
@@ -103,10 +103,10 @@ public class BookingTests(PostgresFixture app) : IClassFixture<PostgresFixture>
 
         for (int day = 10; day < 13; day++)
         {
-            Assert.Equal(HttpStatusCode.Created, (await RequestVisitAsync(client, Today.AddDays(day))).StatusCode);
+            Assert.Equal(HttpStatusCode.Created, (await RequestVisitAsync(client, PostgresFixture.OpenDay(day))).StatusCode);
         }
 
-        Assert.Equal("TooManyRequests", await ReadCodeAsync(await RequestVisitAsync(client, Today.AddDays(13))));
+        Assert.Equal("TooManyRequests", await ReadCodeAsync(await RequestVisitAsync(client, PostgresFixture.OpenDay(13))));
     }
 
     [Theory]
@@ -120,9 +120,23 @@ public class BookingTests(PostgresFixture app) : IClassFixture<PostgresFixture>
     }
 
     [Fact]
+    public async Task Sundays_AreNotOfferedOrAccepted()
+    {
+        var client = await app.AddClientAsync();
+        var sunday = Enumerable.Range(2, 7).Select(Today.AddDays).Single(date => date.DayOfWeek == DayOfWeek.Sunday);
+
+        var slots = await client.Browser.GetFromJsonAsync<List<JsonElement>>("/api/portal/slots");
+
+        Assert.NotEmpty(slots!);
+        Assert.DoesNotContain(slots!, s =>
+            DateOnly.Parse(s.GetProperty("date").GetString()!).DayOfWeek == DayOfWeek.Sunday);
+        Assert.Equal("DateUnavailable", await ReadCodeAsync(await RequestVisitAsync(client, sunday)));
+    }
+
+    [Fact]
     public async Task OpenSlots_LeaveOutFullOnes_WithoutSayingWhoBookedThem()
     {
-        var date = Today.AddDays(15);
+        var date = PostgresFixture.OpenDay(15);
         var other = await app.AddClientAsync();
         await app.AddJobAsync(other.PropertyId, date);
 

@@ -889,9 +889,9 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 **Generating visits twice at once no longer creates duplicates** (the gap left in Phase 2). It locks the property first.
 
-**Tests:** 78 in total. The new ones run against real PostgreSQL, because the in-memory database has no locks. One sends ten simultaneous requests for the last spot and expects exactly one winner. Each lock and the query filters were removed once to confirm that a test fails without them. CI now runs a PostgreSQL service.
+**Tests:** 79 in total. The new ones run against real PostgreSQL, because the in-memory database has no locks. One sends ten simultaneous requests for the last spot and expects exactly one winner. Each lock and the query filters were removed once to confirm that a test fails without them. CI now runs a PostgreSQL service.
 
-**Known limits:** job notes are private to the admin, so clients don't see them. Days off can't be blocked, so Sundays can be requested.
+**Known limits:** job notes are private to the admin, so clients don't see them. Clients can't request Sundays (`Booking:ClosedDays`), though the admin can still schedule them. Single days off, such as holidays, can't be blocked yet.
 
 ---
 

@@ -72,7 +72,7 @@ public class AccessTests(PostgresFixture app) : IClassFixture<PostgresFixture>
         var otherJob = await app.AddJobAsync(other.PropertyId, Today.AddDays(4), JobStatus.Requested);
 
         var booking = await mine.Browser.PostAsJsonAsync("/api/portal/visits",
-            new { other.PropertyId, date = Today.AddDays(9), period = "Morning" });
+            new { other.PropertyId, date = PostgresFixture.OpenDay(9), period = "Morning" });
         var cancel = await mine.Browser.PostAsync($"/api/portal/visits/{otherJob}/cancel", null);
 
         Assert.Equal(HttpStatusCode.Conflict, booking.StatusCode);

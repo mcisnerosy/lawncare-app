@@ -29,11 +29,15 @@ public class BookingService
     private readonly BusinessCalendar _calendar;
     private readonly int _slotCapacity;
 
+    // Days clients can't request. The admin can still schedule work on them.
+    private readonly DayOfWeek[] _closedDays;
+
     public BookingService(LawnCareDbContext dbContext, BusinessCalendar calendar, IConfiguration configuration)
     {
         _dbContext = dbContext;
         _calendar = calendar;
         _slotCapacity = configuration.GetValue<int>("Booking:SlotCapacity");
+        _closedDays = configuration.GetSection("Booking:ClosedDays").Get<DayOfWeek[]>() ?? [];
     }
 
     public async Task<List<SlotDto>> GetOpenSlotsAsync()
@@ -48,14 +52,18 @@ public class BookingService
         var countBySlot = taken.CountBy(j => new SlotDto(j.ScheduledDate.ToDateOnly(), j.Period)).ToDictionary();
 
         return Enumerable.Range(0, BookingWindowDays)
-            .SelectMany(day => Enum.GetValues<VisitPeriod>().Select(period => new SlotDto(firstDay.AddDays(day), period)))
+            .Select(day => firstDay.AddDays(day))
+            .Where(date => !_closedDays.Contains(date.DayOfWeek))
+            .SelectMany(date => Enum.GetValues<VisitPeriod>().Select(period => new SlotDto(date, period)))
             .Where(slot => countBySlot.GetValueOrDefault(slot) < _slotCapacity)
             .ToList();
     }
 
     public async Task<(Job? Job, BookingProblem? Problem)> RequestVisitAsync(RequestVisitDto request)
     {
-        if (request.Date <= _calendar.Today || request.Date > _calendar.Today.AddDays(BookingWindowDays))
+        if (request.Date <= _calendar.Today
+            || request.Date > _calendar.Today.AddDays(BookingWindowDays)
+            || _closedDays.Contains(request.Date.DayOfWeek))
         {
             return (null, BookingProblem.DateUnavailable);
         }

@@ -26,7 +26,7 @@ Repository: https://github.com/mcisnerosy/lawncare-app (private)
 | 4. Client portal | Built on branch `phase-4-client-portal` |
 | 5. Caching, logging, Docker, staging | **Next, not started** |
 
-All 78 backend tests pass, and some need a running PostgreSQL. The frontend has no automated tests. It runs only on my Mac and is not deployed.
+All 79 backend tests pass, and some need a running PostgreSQL. The frontend has no automated tests. It runs only on my Mac and is not deployed.
 
 ## Architecture
 
@@ -98,8 +98,7 @@ React app (`web/`, port 5173) calls an ASP.NET Core Web API (`LawnCareApp/`, por
 - Jobs have no price, so any payment marks a job as paid and partial payments are not detected.
 - "Overdue" means completed and unpaid, with no grace period.
 - A cancelled session can keep working for up to 15 minutes.
-- Days off can't be blocked, so clients can request Sundays.
-- 4 visits per morning or afternoon is a guess that still needs confirming.
+- Clients can't request Sundays, but single days off such as holidays can't be blocked yet.
 - Names and street addresses are not encrypted.
 - Not tested with a screen reader.
 - `main` has no branch protection, so a failing check does not block a merge.
