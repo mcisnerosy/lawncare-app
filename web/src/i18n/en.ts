@@ -79,10 +79,12 @@ export const en: Translations = {
     noProperties: "You don't have a property on file yet. Contact us to add it.",
     requestHelp: "Choose an open time. We hold it for you until the visit is confirmed.",
     noSlots: "There are no open times in the next 30 days.",
-    when: "Day and time", message: "Message", send: "Send request", sent: "Request sent.",
+    day: "Day", time: "Time for {{day}}", full: "{{time}} (full)",
+    chooseFirst: "Choose a day and a time.", message: "Message", send: "Send request", sent: "Request sent.",
     cancel: "Cancel request", cancelled: "Request cancelled.",
     cancelFailed: "Couldn't cancel. It may have already been answered.", visitDate: "Visit date",
   },
+  calendar: { previous: "Previous month", next: "Next month" },
   booking: {
     PropertyNotFound: "That property wasn't found.", DateUnavailable: "That date isn't available.",
     PropertyAlreadyBooked: "This property already has a visit that day.",

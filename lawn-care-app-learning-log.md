@@ -887,6 +887,8 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 **Booking rules picked as defaults:** up to 30 days ahead, starting tomorrow, one visit per property per day, and at most 3 open requests per client so nobody can hold the whole calendar. "Today" uses the business's time zone (`Booking:TimeZone`), because the server's UTC date is already tomorrow during a US evening.
 
+**Clients pick a day on a calendar, then a time.** It replaced one long list of every open time. The calendar is a small component of our own, so no library was added. Each open day is a radio button, which gives arrow key support for free. Full times are shown as full, and the API still makes the final decision.
+
 **Generating visits twice at once no longer creates duplicates** (the gap left in Phase 2). It takes a lock first.
 
 **Reviewed before merging.** A security review and a screen review found no way to reach another client's data, but these were fixed:

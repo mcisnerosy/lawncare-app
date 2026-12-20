@@ -17,9 +17,22 @@ export function formatDate(isoDate: string): string
 }
 
 // With the weekday, for choosing or remembering an upcoming day.
-export function formatDay(isoDate: string, length: "long" | "short" = "long"): string
+export function formatDay(isoDate: string): string
 {
-  return parseDate(isoDate).toLocaleDateString(locale(), { weekday: length, month: length, day: "numeric" });
+  return parseDate(isoDate).toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric" });
+}
+
+export function formatMonth(isoMonth: string): string
+{
+  return parseDate(`${isoMonth}-01`).toLocaleDateString(locale(), { month: "long", year: "numeric" });
+}
+
+// Short names from Sunday to Saturday.
+export function weekdayNames(): string[]
+{
+  // January 1, 2023 was a Sunday.
+  return Array.from({ length: 7 }, (_, day) =>
+    new Date(2023, 0, day + 1).toLocaleDateString(locale(), { weekday: "short" }));
 }
 
 export function formatMoney(amount: number): string

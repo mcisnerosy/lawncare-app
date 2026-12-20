@@ -1,0 +1,49 @@
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.calendar-arrow {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: none;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.calendar-arrow[aria-disabled="true"] {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.calendar-weekday {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Open days have a border, so they don't differ from closed ones by color alone. */
+.calendar-day span,
+.calendar-closed {
+  display: block;
+  padding: 7px 0;
+  border: 1px solid transparent;
+}
+
+.calendar-closed {
+  color: var(--muted);
+}
+
+.calendar-day span {
+  border-color: var(--input-underline);
+  font-weight: 600;
+}

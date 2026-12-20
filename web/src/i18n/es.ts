@@ -76,10 +76,12 @@ export const es = {
     noProperties: "Todavía no tienes una propiedad registrada. Comunícate con nosotros para agregarla.",
     requestHelp: "Elige un horario libre. Te lo reservamos hasta confirmar la visita.",
     noSlots: "No hay horarios libres en los próximos 30 días.",
-    when: "Día y horario", message: "Mensaje", send: "Enviar solicitud", sent: "Solicitud enviada.",
+    day: "Día", time: "Horario para el {{day}}", full: "{{time}} (lleno)",
+    chooseFirst: "Elige un día y un horario.", message: "Mensaje", send: "Enviar solicitud", sent: "Solicitud enviada.",
     cancel: "Cancelar solicitud", cancelled: "Solicitud cancelada.",
     cancelFailed: "No se pudo cancelar. Es posible que ya la hayan respondido.", visitDate: "Fecha de visita",
   },
+  calendar: { previous: "Mes anterior", next: "Mes siguiente" },
   booking: {
     PropertyNotFound: "No se encontró esa propiedad.", DateUnavailable: "Esa fecha no está disponible.",
     PropertyAlreadyBooked: "Esta propiedad ya tiene una visita ese día.",

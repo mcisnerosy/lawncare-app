@@ -247,6 +247,63 @@ section {
   margin-top: 20px;
 }
 
+/* A group of radio buttons drawn as boxes. */
+
+.choice {
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 0;
+  border: none;
+}
+
+.choice legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.choice label {
+  position: relative;
+  cursor: pointer;
+}
+
+.choice label:hover span {
+  background: var(--border-subtle);
+}
+
+.choice input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.choice input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.time-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.time-options span {
+  display: block;
+  padding: 9px 16px;
+  border: 1px solid var(--input-underline);
+  font-weight: 600;
+}
+
+.time-options input:disabled + span {
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+  cursor: default;
+}
+
 .invite-link {
   margin-top: 24px;
 }
