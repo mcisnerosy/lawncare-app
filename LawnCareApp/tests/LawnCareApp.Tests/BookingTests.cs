@@ -198,6 +198,35 @@ public class BookingTests(PostgresFixture app) : IClassFixture<PostgresFixture>
         Assert.Equal(HttpStatusCode.Created, (await RequestVisitAsync(client, date)).StatusCode);
     }
 
+    // JSON lets enum names be combined, such as "Afternoon, Evening", which adds up to a
+    // value that doesn't exist. One saved job like that would break every job list.
+    [Fact]
+    public async Task CombinedEnumNames_AreRefusedEverywhere()
+    {
+        var date = PostgresFixture.OpenDay(20);
+        var client = await app.AddClientAsync();
+        var admin = await app.SignInAdminAsync();
+        var combined = "Afternoon, Evening";
+
+        async Task<HttpStatusCode> AddJobAsync(string period, string status, string recurrence)
+        {
+            var job = new { client.PropertyId, scheduledDate = date, period, status, recurrence };
+            return (await admin.PostAsJsonAsync("/api/jobs", job)).StatusCode;
+        }
+
+        var request = await client.Browser.PostAsJsonAsync("/api/portal/visits",
+            new { client.PropertyId, date, period = combined });
+        var closing = await admin.PutAsJsonAsync($"/api/availability/{date:yyyy-MM-dd}",
+            new { closedPeriods = new[] { combined } });
+
+        Assert.Equal(HttpStatusCode.BadRequest, request.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, closing.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, await AddJobAsync(combined, "Scheduled", "None"));
+        Assert.Equal(HttpStatusCode.BadRequest, await AddJobAsync("Morning", "Cancelled, Declined", "None"));
+        Assert.Equal(HttpStatusCode.BadRequest, await AddJobAsync("Morning", "Scheduled", "Weekly, Biweekly"));
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/jobs")).StatusCode);
+    }
+
     [Fact]
     public async Task OpenSlots_LeaveOutFullOnes_WithoutSayingWhoBookedThem()
     {

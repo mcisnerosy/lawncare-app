@@ -17,19 +17,19 @@ public record JobDto(
 public record CreateJobDto(
     int PropertyId,
     [ReasonableDate] DateOnly ScheduledDate,
-    VisitPeriod Period,
-    JobStatus Status,
-    RecurrencePattern Recurrence,
+    [EnumDataType(typeof(VisitPeriod))] VisitPeriod Period,
+    [EnumDataType(typeof(JobStatus))] JobStatus Status,
+    [EnumDataType(typeof(RecurrencePattern))] RecurrencePattern Recurrence,
     [MaxLength(1000)] string? Notes = null
 );
 
 // PreviousStatus is the status the editor saw, so an old form can't undo a newer change.
 public record UpdateJobDto(
     [ReasonableDate] DateOnly ScheduledDate,
-    VisitPeriod Period,
-    JobStatus PreviousStatus,
-    JobStatus Status,
-    RecurrencePattern Recurrence,
+    [EnumDataType(typeof(VisitPeriod))] VisitPeriod Period,
+    [EnumDataType(typeof(JobStatus))] JobStatus PreviousStatus,
+    [EnumDataType(typeof(JobStatus))] JobStatus Status,
+    [EnumDataType(typeof(RecurrencePattern))] RecurrencePattern Recurrence,
     [MaxLength(1000)] string? Notes = null
 );
 

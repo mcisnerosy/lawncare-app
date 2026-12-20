@@ -23,6 +23,6 @@ public record SlotDto(DateOnly Date, VisitPeriod Period);
 public record RequestVisitDto(
     int PropertyId,
     DateOnly Date,
-    VisitPeriod Period,
+    [EnumDataType(typeof(VisitPeriod))] VisitPeriod Period,
     [MaxLength(1000)] string? Notes = null
 );

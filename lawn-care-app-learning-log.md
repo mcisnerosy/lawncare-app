@@ -895,6 +895,8 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 **The admin calendar uses color plus bars.** Color shows open, partly closed or closed. Three small bars show which part of the day is open, because color alone would leave out people who can't tell the colors apart (WCAG 1.4.1).
 
+**A third enum value opened a hole, found in review.** The JSON converter accepts combined names such as "Afternoon, Evening" and adds their numbers: 1 + 2 = 3, which isn't a period. With only two periods every sum was still valid. A client could have saved such a visit, and then every job list would have failed to load. A test reproduced it first, then `[EnumDataType]` on each request type fixed it. Lesson: adding an enum value can change what counts as valid input.
+
 **Generating visits twice at once no longer creates duplicates** (the gap left in Phase 2). It takes a lock first.
 
 **Reviewed before merging.** A security review and a screen review found no way to reach another client's data, but these were fixed:
@@ -905,7 +907,7 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 - Generating visits now locks the client, like booking does, so the two can't fill the same day.
 - If open times failed to load, the request dialog had no way out on a phone.
 
-**Tests:** 85 in total. The new ones run against real PostgreSQL, because the in-memory database has no locks. One sends ten simultaneous requests for the last spot and expects exactly one winner. The slot lock, the client lock when booking, and the query filters were each removed once to confirm that a test fails without them. CI now runs a PostgreSQL service.
+**Tests:** 86 in total. The new ones run against real PostgreSQL, because the in-memory database has no locks. One sends ten simultaneous requests for the last spot and expects exactly one winner. The slot lock, the client lock when booking, and the query filters were each removed once to confirm that a test fails without them. CI now runs a PostgreSQL service.
 
 **Known limits:** job notes are private to the admin, so clients don't see them. Clients can't request Sundays (`Booking:ClosedDays`), though the admin can still schedule them. Recurring visits are still generated on closed days, and the availability page lists them as a reminder.
 

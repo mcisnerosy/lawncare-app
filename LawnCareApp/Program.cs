@@ -30,6 +30,7 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         // Enums travel by name only, a bare number would bypass the list of valid names.
+        // Combined names such as "Afternoon, Evening" still get through, so request types check those.
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
         // A missing date or id is an error instead of silently becoming year 1 or zero.
         options.JsonSerializerOptions.RespectRequiredConstructorParameters = true;

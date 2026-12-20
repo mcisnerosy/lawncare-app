@@ -28,6 +28,12 @@ public class AvailabilityController : ControllerBase
     [HttpPut("{date}")]
     public async Task<IActionResult> SetClosedPeriods([ReasonableDate] DateOnly date, SetClosedPeriodsDto request)
     {
+        if (!request.ClosedPeriods.All(Enum.IsDefined))
+        {
+            ModelState.AddModelError(nameof(request.ClosedPeriods), "Unknown time of day.");
+            return ValidationProblem(ModelState);
+        }
+
         await _bookingService.SetClosedPeriodsAsync(date, request.ClosedPeriods);
 
         return NoContent();
