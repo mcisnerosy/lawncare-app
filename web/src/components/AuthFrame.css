@@ -43,9 +43,33 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  width: min(440px, 100%);
+  width: min(568px, 100%);
   margin: 0 auto;
   padding: 24px;
+  font-size: 1.0625rem;
+}
+
+/* Everything on this side is larger than in the rest of the app. */
+.auth-content .entity-form {
+  max-width: none;
+}
+
+.auth-content .field {
+  margin-bottom: 24px;
+}
+
+.auth-content .field label {
+  margin-bottom: 6px;
+  font-size: 1rem;
+}
+
+.auth-content .field input {
+  padding-block: 15px;
+  font-size: 1.125rem;
+}
+
+.auth-content .error-text {
+  font-size: 1rem;
 }
 
 /* The language button, in the corner of the page. */
@@ -55,33 +79,27 @@
   right: 32px;
 }
 
-.auth-person {
-  width: 56px;
-  margin: 16px auto 8px;
-  fill: none;
-  stroke: #8f8f8b;
-  stroke-width: 1.8;
-}
-
 .auth-content h1 {
-  margin-bottom: 28px;
-  font-size: 1.25rem;
+  margin-bottom: 36px;
+  font-size: 2.25rem;
+  line-height: 1.2;
   text-align: center;
 }
 
 .auth-content .primary-button {
   width: 100%;
-  padding: 14px;
+  padding: 17px;
+  font-size: 1.125rem;
 }
 
 .auth-help {
-  margin: 24px 0 0;
-  font-size: 0.875rem;
+  margin: 28px 0 0;
+  font-size: 1rem;
   text-align: center;
 }
 
 .auth-forgot {
-  font-size: 0.875rem;
+  font-size: 1rem;
   text-align: right;
 }
 
@@ -127,6 +145,11 @@
   .auth-content {
     justify-content: flex-start;
     padding: 16px;
+  }
+
+  .auth-content h1 {
+    margin: 8px 0 24px;
+    font-size: 1.75rem;
   }
 
   /* The photo takes the corner here, so the button goes right below it. */

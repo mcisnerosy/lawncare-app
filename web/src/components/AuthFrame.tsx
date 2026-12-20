@@ -21,11 +21,6 @@ export function AuthFrame({ title, children }: { title: string; children: ReactN
 
       <div className="auth-content">
         <LanguageToggle />
-        <svg className="auth-person" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="10.5" />
-          <circle cx="12" cy="9" r="3.5" />
-          <path d="M5 19.5c1.5-3 4-4.5 7-4.5s5.5 1.5 7 4.5" />
-        </svg>
         <h1>{title}</h1>
         {children}
       </div>
