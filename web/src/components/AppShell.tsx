@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import type { ShellContext } from "../data/shell";
+import { Brand } from "./Brand";
 import { LanguageToggle } from "./LanguageToggle";
 import { Skeleton } from "./Skeleton";
 import "./AppShell.css";
@@ -133,11 +134,11 @@ export function AppShell<Data>({ load, navItems, children }: AppShellProps<Data>
       <a className="skip-link" href="#main">{t("app.skipToContent")}</a>
 
       <header className="top-nav">
-        <span className="top-nav-wordmark">Cisneros Landscaping</span>
+        <Brand />
 
         <nav aria-label={t("nav.main")} className="top-nav-links">
           {navItems.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.to === "/"}>{item.label}</NavLink>
+            <NavLink key={item.to} to={item.to}>{item.label}</NavLink>
           ))}
         </nav>
 

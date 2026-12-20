@@ -2,14 +2,56 @@ export const es = {
   app: { skipToContent: "Saltar al contenido", loading: "Cargando datos" },
   nav: {
     availability: "Disponibilidad",
+    home: "Inicio", about: "Sobre nosotros", faq: "Preguntas frecuentes", portal: "Portal de clientes",
     main: "Principal", dashboard: "Panel", clients: "Clientes", properties: "Propiedades",
     jobs: "Trabajos", payments: "Pagos", new: "Nuevo", logout: "Cerrar sesión", password: "Contraseña",
   },
+  home: {
+    intro: "Cuidado de césped y jardines en el noroeste de Arkansas.",
+    services: { label: "Servicios", text: "Corte de césped, control de maleza y jardinería, una sola vez o de forma regular." },
+    area: { label: "Zona", text: "Springdale, Fayetteville, Johnson, Tontitown, Bentonville, Rogers y Lowell." },
+    hours: { label: "Horario", text: "Lunes a sábado, de 7 am a 9 pm." },
+    start: {
+      label: "Para empezar",
+      text: "Llama o escribe y dinos dónde está tu propiedad. Te enviamos una invitación al portal, donde eliges el día de tu visita.",
+    },
+  },
+  about: {
+    start: "Cisneros Landscaping empezó a principios de los años 2000, cuando el dueño buscaba cómo ganar dinero extra.",
+    community: "Trabajando se dio cuenta de que la comunidad necesitaba este servicio, y quiso echar una mano.",
+    today: "Hoy trabaja en Springdale, Fayetteville y el resto del noroeste de Arkansas.",
+  },
+  faq: {
+    join: {
+      question: "¿Cómo me hago cliente?",
+      answer: "Comunícate con nosotros. Registramos tu propiedad y te enviamos un enlace para crear tu cuenta en el portal.",
+    },
+    time: {
+      question: "¿Puedo elegir una hora exacta?",
+      answer: "Eliges el día y la parte del día, no una hora exacta. Cuánto dura cada trabajo depende del clima y del tamaño del jardín.",
+    },
+    confirmed: {
+      question: "¿Cómo sé que mi visita está confirmada?",
+      answer: "Al enviar tu solicitud, el portal la muestra como Solicitada. Cuando la aceptamos, cambia a Programada.",
+    },
+    cancel: {
+      question: "¿Cómo cancelo una visita?",
+      answer: "Si todavía no la confirmamos, puedes cancelarla en el portal. Si ya está programada, comunícate con nosotros.",
+    },
+    pay: {
+      question: "¿Cómo puedo pagar?",
+      answer: "Aceptamos efectivo, cheque, Venmo, Zelle y depósito directo. El portal muestra los pagos que hemos registrado, pero no cobra en línea.",
+    },
+  },
   login: {
     title: "Iniciar sesión", username: "Usuario", password: "Contraseña", submit: "Entrar",
+    slogan: "Tu jardín, en buenas manos", forgot: "¿Olvidaste tu contraseña?",
+    forgotHelp: "Pide un enlace nuevo a Cisneros Landscaping.",
+    noAccount: "¿No tienes cuenta? Pide tu invitación a Cisneros Landscaping.",
     expired: "Tu sesión terminó. Vuelve a entrar para continuar.",
   },
   password: {
+    show: "Mostrar contraseña",
     title: "Cambiar contraseña", current: "Contraseña actual", new: "Contraseña nueva (mínimo 12 caracteres)",
     confirm: "Repite la contraseña nueva", changed: "Contraseña cambiada. Se cerraron tus otras sesiones.",
   },

@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../api/client";
 
@@ -29,16 +29,19 @@ interface EntityFormProps {
   onCancel?: () => void;
   // Lets a form explain a specific failure, otherwise a general message is shown.
   describeError?: (error: unknown) => string | undefined;
+  // Extra content between the fields and the buttons.
+  children?: ReactNode;
 }
 
 // Every form in the app is a list of fields passed to this component, so labels,
 // validation, and error announcements work the same way everywhere.
-export function EntityForm({ fields, submitLabel, onSubmit, onCancel, describeError }: EntityFormProps)
+export function EntityForm({ fields, submitLabel, onSubmit, onCancel, describeError, children }: EntityFormProps)
 {
   const { t } = useTranslation();
   const formId = useId();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string>();
+  const [showPasswords, setShowPasswords] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // The browser decides what is valid, we only supply the translated text.
@@ -151,6 +154,27 @@ export function EntityForm({ fields, submitLabel, onSubmit, onCancel, describeEr
       return <textarea {...shared} {...{ minLength, maxLength }} rows={3} />;
     }
 
+    if (type === "password")
+    {
+      return (
+        <span className="password-field">
+          <input {...shared} {...{ minLength, maxLength, autoComplete }} type={showPasswords ? "text" : "password"} />
+          <button
+            type="button"
+            aria-label={t("password.show")}
+            aria-pressed={showPasswords}
+            onClick={() => setShowPasswords(!showPasswords)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              {showPasswords && <path d="M4 20 20 4" />}
+            </svg>
+          </button>
+        </span>
+      );
+    }
+
     return <input {...shared} {...{ type, pattern, min, max, step, minLength, maxLength, autoComplete }} />;
   }
 
@@ -167,6 +191,8 @@ export function EntityForm({ fields, submitLabel, onSubmit, onCancel, describeEr
           )}
         </div>
       ))}
+
+      {children}
 
       <p className="error-text" role="alert">{formError}</p>
 

@@ -1,0 +1,346 @@
+/* Without animations, every drawing shows its last frame. Each animation ends
+   within 5 seconds, so nothing keeps moving while someone reads. */
+
+/* A drawing waits on its first frame until its section is on the screen. */
+.is-waiting * {
+  animation-play-state: paused !important;
+}
+
+/* Each blade moves across on one element and down on another. Together, a quarter
+   of a turn apart, the two movements draw an oval around the content. */
+.grass-swirl {
+  --turn: 1.6s;
+
+  position: relative;
+  width: fit-content;
+  /* Keeps the blades behind the text from going behind the page. */
+  isolation: isolate;
+}
+
+.swirl-across,
+.swirl-down {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The blades have blown away by the last frame. */
+.swirl-across {
+  opacity: 0;
+}
+
+/* Different ovals, so the blades don't follow each other in a line. */
+.swirl-across:nth-of-type(3n) {
+  inset: -18px 10px;
+}
+
+.swirl-across:nth-of-type(3n + 1) {
+  inset: -8px 0;
+}
+
+.swirl-down svg {
+  position: absolute;
+  top: calc(50% - 5px);
+  left: calc(50% - 16px);
+  width: 32px;
+  fill: #2f6b47;
+}
+
+.swirl-across:nth-of-type(even) svg {
+  width: 24px;
+  fill: #6fa67f;
+}
+
+.mowing-scene {
+  --mower-width: 320px;
+  --wheel-turns: 3;
+
+  position: relative;
+  height: calc(var(--mower-width) * 0.6);
+  border-bottom: 3px solid var(--ink);
+  /* The mower starts outside the left edge. */
+  overflow: hidden;
+}
+
+.cut-grass,
+.tall-grass,
+.mower-track {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+.cut-grass,
+.tall-grass {
+  background: url("../assets/lawn.svg") repeat-x left bottom;
+}
+
+/* The picture is empty at its top and bottom, or a faint line shows above the grass.
+   Moving it down hides the empty part. */
+.cut-grass {
+  bottom: -1px;
+  height: 9px;
+  background-size: 240px 9px;
+}
+
+/* Only the grass ahead of the mower's blades is still tall. */
+.tall-grass {
+  bottom: -3px;
+  height: 44px;
+  background-size: 240px 44px;
+  clip-path: inset(0 0 0 calc(100% - var(--mower-width) * 0.24));
+}
+
+.mower,
+.truck,
+.weed-scene svg,
+.sun-scene,
+.calendar-scene {
+  display: block;
+}
+
+.mower {
+  width: var(--mower-width);
+  margin-left: auto;
+}
+
+.back-wheel,
+.front-wheel,
+.truck-wheel,
+.edger-blade,
+.pump {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The clippings are gone by the last frame. */
+.clippings {
+  opacity: 0;
+}
+
+.weed-scene {
+  display: flex;
+  align-items: flex-end;
+}
+
+.weed-scene .sprayer {
+  width: 46%;
+}
+
+.weed {
+  width: 38%;
+}
+
+.weed-stem {
+  transform: rotate(42deg) scale(0.75);
+  transform-origin: 126px 250px;
+}
+
+/* The drops have fallen by the last frame. */
+.drops {
+  opacity: 0;
+}
+
+.truck-scene {
+  --wheel-turns: 7;
+
+  border-bottom: 3px solid var(--ink);
+  /* The truck starts outside the left edge. */
+  overflow: hidden;
+}
+
+.truck {
+  width: min(100%, 520px);
+  margin-left: auto;
+}
+
+.sun {
+  transform-origin: 300px 290px;
+}
+
+.check {
+  stroke-dasharray: 130;
+}
+
+@media (max-width: 760px) {
+  /* The name takes two lines here, so the oval hugs the longer one. */
+  .grass-swirl {
+    width: min-content;
+  }
+
+  .truck-scene {
+    --wheel-turns: 5;
+  }
+
+  .mowing-scene {
+    --mower-width: 210px;
+    --wheel-turns: 2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swirl-across {
+    animation:
+      swirl-across calc(var(--turn) / 2) cubic-bezier(0.37, 0, 0.63, 1) var(--start) 4 alternate,
+      swirl-depth var(--turn) step-end var(--start) 2,
+      swirl-fade calc(var(--turn) * 2) linear var(--start);
+  }
+
+  .swirl-down {
+    animation: swirl-down calc(var(--turn) / 2) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--start) - var(--turn) / 4) 4.5 alternate;
+  }
+
+  .swirl-down svg {
+    animation: swirl-turn var(--turn) linear var(--start) 2;
+  }
+
+  /* The same timing for all four keeps the cut right under the mower. */
+  .mower-track,
+  .tall-grass,
+  .back-wheel,
+  .front-wheel {
+    animation: 4.5s cubic-bezier(0.35, 0, 0.45, 1) 0.3s backwards;
+  }
+
+  .mower-track {
+    animation-name: drive;
+  }
+
+  .tall-grass {
+    animation-name: cut;
+  }
+
+  .back-wheel,
+  .front-wheel {
+    animation-name: roll;
+  }
+
+  /* The small wheel turns more often to cover the same ground. */
+  .front-wheel {
+    --wheel-turns: 8;
+  }
+
+  .truck {
+    animation: drive-in 3.5s cubic-bezier(0.2, 0.6, 0.3, 1) 0.3s backwards;
+  }
+
+  .truck-wheel {
+    animation: roll 3.5s cubic-bezier(0.2, 0.6, 0.3, 1) 0.3s backwards;
+  }
+
+  .drops {
+    animation: fall 0.6s ease-in 2.7s 3;
+  }
+
+  .weed-stem {
+    animation: droop 1s ease-in 3.8s backwards;
+  }
+
+  .sun {
+    animation: rise 4.5s ease-in-out 0.3s backwards;
+  }
+
+  .check {
+    animation: check 0.7s ease-out 0.8s backwards;
+  }
+
+  .edger-body {
+    animation: edge 4.5s ease-out backwards;
+  }
+
+  .edger-blade {
+    animation: spin 0.3s linear 15;
+  }
+
+  .clippings {
+    animation: fling 0.5s ease-out 9;
+  }
+
+  .pump {
+    animation: pump 0.8s ease-in-out 0.3s 3;
+  }
+
+  .spray {
+    stroke-dasharray: 30;
+    animation: spray 0.5s ease-out 2.7s 4 backwards;
+  }
+}
+
+@keyframes swirl-across {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(50%); }
+}
+
+@keyframes swirl-down {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(50%); }
+}
+
+/* In front while moving right, behind while moving left. */
+@keyframes swirl-depth {
+  from { z-index: 1; }
+  50% { z-index: -1; }
+}
+
+@keyframes swirl-fade {
+  10%, 85% { opacity: 1; }
+}
+
+/* Points each blade the way it is moving. */
+@keyframes swirl-turn {
+  from { transform: rotate(90deg); }
+  to { transform: rotate(-270deg); }
+}
+
+@keyframes drive {
+  from { transform: translateX(-100%); }
+}
+
+@keyframes cut {
+  from { clip-path: inset(0 0 0 calc(0% - var(--mower-width) * 0.24)); }
+}
+
+@keyframes roll {
+  from { transform: rotate(calc(var(--wheel-turns) * -1turn)); }
+}
+
+@keyframes edge {
+  from { transform: translateX(60px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(-1turn); }
+}
+
+@keyframes fling {
+  from { opacity: 1; transform: translate(24px, 10px); }
+  to { opacity: 0; transform: translate(-24px, -16px); }
+}
+
+@keyframes pump {
+  50% { transform: translateY(34px); }
+}
+
+@keyframes spray {
+  from { stroke-dashoffset: 30; }
+}
+
+@keyframes drive-in {
+  from { transform: translateX(-100vw); }
+}
+
+@keyframes fall {
+  from { opacity: 1; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(90px); }
+}
+
+@keyframes droop {
+  from { transform: none; }
+}
+
+@keyframes rise {
+  from { transform: rotate(-180deg); }
+}
+
+@keyframes check {
+  from { stroke-dashoffset: 130; }
+}

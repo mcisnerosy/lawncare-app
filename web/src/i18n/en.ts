@@ -5,14 +5,56 @@ export const en: Translations = {
   app: { skipToContent: "Skip to content", loading: "Loading data" },
   nav: {
     availability: "Availability",
+    home: "Home", about: "About", faq: "FAQ", portal: "Client portal",
     main: "Main", dashboard: "Dashboard", clients: "Clients", properties: "Properties",
     jobs: "Jobs", payments: "Payments", new: "New", logout: "Sign out", password: "Password",
   },
+  home: {
+    intro: "Lawn and garden care in Northwest Arkansas.",
+    services: { label: "Services", text: "Mowing, weed control and landscaping, one time or on a regular schedule." },
+    area: { label: "Area", text: "Springdale, Fayetteville, Johnson, Tontitown, Bentonville, Rogers and Lowell." },
+    hours: { label: "Hours", text: "Monday to Saturday, 7 am to 9 pm." },
+    start: {
+      label: "Getting started",
+      text: "Call or write and tell us where your property is. We send you an invitation to the portal, where you pick the day of your visit.",
+    },
+  },
+  about: {
+    start: "Cisneros Landscaping started in the early 2000s, when the owner was looking for ways to make money on the side.",
+    community: "Along the way he saw that the community needed this work, and he wanted to lend a helping hand.",
+    today: "Today he works in Springdale, Fayetteville and the rest of Northwest Arkansas.",
+  },
+  faq: {
+    join: {
+      question: "How do I become a client?",
+      answer: "Get in touch with us. We add your property and send you a link to create your portal account.",
+    },
+    time: {
+      question: "Can I choose an exact time?",
+      answer: "You choose the day and the part of the day, not an exact time. The weather and the size of each yard change how long a job takes.",
+    },
+    confirmed: {
+      question: "How do I know my visit is confirmed?",
+      answer: "When you send a request, the portal shows it as Requested. Once we accept it, it changes to Scheduled.",
+    },
+    cancel: {
+      question: "How do I cancel a visit?",
+      answer: "If we haven't confirmed it yet, you can cancel it in the portal. If it's already scheduled, get in touch with us.",
+    },
+    pay: {
+      question: "How can I pay?",
+      answer: "We accept cash, check, Venmo, Zelle and direct deposit. The portal shows the payments we have recorded, but it doesn't take payments online.",
+    },
+  },
   login: {
     title: "Sign in", username: "Username", password: "Password", submit: "Sign in",
+    slogan: "Your lawn, in good hands", forgot: "Forgot your password?",
+    forgotHelp: "Ask Cisneros Landscaping for a new link.",
+    noAccount: "No account yet? Ask Cisneros Landscaping for an invitation.",
     expired: "Your session ended. Sign in again to continue.",
   },
   password: {
+    show: "Show password",
     title: "Change password", current: "Current password", new: "New password (at least 12 characters)",
     confirm: "Repeat the new password", changed: "Password changed. Your other sessions were signed out.",
   },
