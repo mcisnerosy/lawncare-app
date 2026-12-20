@@ -9,16 +9,19 @@ export function MowingScene()
       <div className="cut-grass" />
       <div className="tall-grass" />
       <div className="mower-track">
-        <Mower />
+        <svg className="mower" aria-hidden="true" viewBox="0 0 640 376" fill="#fff" stroke="#1a1a1a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+          <MowerParts />
+        </svg>
       </div>
     </div>
   );
 }
 
-function Mower()
+// Used on the lawn and on the truck's trailer.
+function MowerParts()
 {
   return (
-    <svg className="mower" aria-hidden="true" viewBox="0 0 640 376" fill="#fff" stroke="#1a1a1a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+    <>
       {/* Roll bar */}
       <path d="M124 214 104 34q-2-16 14-16h6q12 0 14 14l20 180z"/>
       {/* Engine */}
@@ -51,18 +54,35 @@ function Mower()
         <circle cx="160" cy="280" r="14"/>
         <g fill="#1a1a1a" stroke="none"><circle cx="160" cy="248" r="5"/><circle cx="190" cy="270" r="5"/><circle cx="179" cy="306" r="5"/><circle cx="141" cy="306" r="5"/><circle cx="130" cy="270" r="5"/></g>
       </g>
-    </svg>
+    </>
   );
 }
 
-export function GrassClipping()
+export function Edger()
 {
   return (
-    <svg className="grass-clipping" aria-hidden="true" viewBox="0 0 360 560" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round">
-      {/* The blade, with a straight cut at the bottom */}
-      <path d="M92 544 146 526C128 400 150 250 326 14 170 130 60 330 92 544Z" fill="#1a1a1a" stroke="#1a1a1a" strokeWidth="5" strokeLinejoin="round"/>
-      <path d="M119 526C103 372 144 214 290 60"/>
-      <path d="M104 516C92 404 112 292 176 190M133 508C124 408 142 312 196 216" strokeWidth="2.5"/>
+    <svg className="edger" aria-hidden="true" viewBox="0 62 420 382" fill="#fff" stroke="#1a1a1a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 441h414" fill="none"/>
+      <g className="edger-body">
+        <path className="clippings" d="M34 372l-18-12M28 396l-20-2M46 350l-12-18M34 420l-16 4" fill="none" stroke="#2f6b47" strokeWidth="6"/>
+        {/* Drawn flat, then tilted like someone is holding it */}
+        <g transform="translate(96 388) rotate(-50)">
+          <path d="M120 0v-40q0-12 12-12h40q12 0 12 12V0" fill="none" strokeWidth="11"/>
+          <path d="M0 0h290" strokeWidth="14"/>
+          <path d="M226 10l10 20 18-18" fill="none"/>
+          <path d="M214 0h44" strokeWidth="26"/>
+          <path d="M300 34h44v14q0 12-12 12h-20q-12 0-12-12z" fill="#1a1a1a"/>
+          <rect x="282" y="-36" width="82" height="72" rx="10"/>
+          <path d="M302-16h42M302 0h42M302 16h42" fill="none"/>
+        </g>
+        {/* Guard, wheel and blade */}
+        <path d="M96 392 176 414" strokeWidth="12"/>
+        <path d="M44 392a52 52 0 0 1 104 0z"/>
+        <circle cx="176" cy="414" r="24" fill="#1a1a1a"/>
+        <circle cx="176" cy="414" r="9"/>
+        <rect className="edger-blade" x="88" y="348" width="16" height="88" rx="2" fill="#1a1a1a"/>
+        <circle cx="96" cy="392" r="10"/>
+      </g>
     </svg>
   );
 }
@@ -93,6 +113,93 @@ export function Sprayer()
       <path d="M366 28l10 24 14-6-10-24z" fill="#1a1a1a"/>
       {/* Spray */}
       <path className="spray" d="M402 28l22-14M406 36l28-2M404 46l24 12" fill="none"/>
+    </svg>
+  );
+}
+
+export function WeedScene()
+{
+  return (
+    <div className="weed-scene">
+      <Sprayer />
+      <svg className="weed" aria-hidden="true" viewBox="0 0 260 260" fill="#1a1a1a" stroke="#1a1a1a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        <path className="drops" d="M40 20v26M82 52v26M124 8v26M166 46v26M208 18v26" fill="none"/>
+        <g className="weed-stem">
+          <path d="M126 250c-6-40 4-70 0-116" fill="none" strokeWidth="8"/>
+          <path d="M126 134V84M126 134 108 88M126 134l18-46M126 134 92 100M126 134l34-34M126 134l-42-14M126 134l42-14" fill="none" strokeWidth="8"/>
+        </g>
+        <path d="M126 256c-46 2-84-18-104-50 14 6 24 4 32-6 10 14 22 16 32 8 14 12 32 24 40 48zM126 256c46 2 84-18 104-50-14 6-24 4-32-6-10 14-22 16-32 8-14 12-32 24-40 48z"/>
+      </svg>
+    </div>
+  );
+}
+
+export function TruckScene()
+{
+  return (
+    <div className="truck-scene">
+      <svg className="truck" aria-hidden="true" viewBox="0 0 760 238" fill="#fff" stroke="#1a1a1a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        {/* Trailer, with the mower on it */}
+        <svg x="104" y="54" width="212" height="125" viewBox="0 0 640 376" strokeWidth="11">
+          <MowerParts />
+        </svg>
+        <path d="M60 180V96M60 120h24M60 148h24M84 180V96" fill="none"/>
+        <path d="M350 188h56" fill="none" strokeWidth="9"/>
+        <path d="M48 178h304v16H48z" fill="#1a1a1a"/>
+        <Wheel x={208} y={210} size={25} />
+        {/* Pickup */}
+        <path d="M404 112h124l26-54q4-8 14-8h56q10 0 16 8l34 54 44 10q16 4 16 20v42q0 10-10 10H414q-10 0-10-10z"/>
+        <path d="M546 112l20-40h22v40zM604 112V72h16l26 40z" fill="#1a1a1a"/>
+        <path d="M530 114v78M596 114v78M560 130h16M404 130h124M714 144h18" fill="none"/>
+        <Wheel x={466} y={200} size={35} />
+        <Wheel x={666} y={200} size={35} />
+      </svg>
+    </div>
+  );
+}
+
+function Wheel({ x, y, size }: { x: number; y: number; size: number })
+{
+  return (
+    <g className="truck-wheel">
+      <circle cx={x} cy={y} r={size} fill="#1a1a1a"/>
+      <circle cx={x} cy={y} r={size / 2}/>
+      <path d={`M${x - size / 2} ${y}h${size}M${x} ${y - size / 2}v${size}`}/>
+    </g>
+  );
+}
+
+export function SunScene()
+{
+  return (
+    <svg className="sun-scene" aria-hidden="true" viewBox="0 0 600 290" fill="#fff" stroke="#1a1a1a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M80 290a220 220 0 0 1 440 0" fill="none" strokeWidth="3" strokeDasharray="2 14"/>
+      <g className="sun">
+        <circle cx="520" cy="290" r="28" fill="#1a1a1a"/>
+        <path d="M520 246v-14M551 259l10-10M564 290h14M551 321l10 10M520 334v14M489 321l-10 10M476 290h-14M489 259l-10-10" fill="none"/>
+      </g>
+      {/* House */}
+      <path d="M228 290V206h144v84z"/>
+      <path d="M208 212l92-68 92 68z" fill="#1a1a1a"/>
+      <path d="M284 290v-52h32v52M246 226h22v24h-22zM332 226h22v24h-22z"/>
+      <g fill="#1a1a1a" stroke="none" fontSize="24" fontWeight="700">
+        <text x="120" y="278">7 am</text>
+        <text x="448" y="278" textAnchor="end">9 pm</text>
+      </g>
+    </svg>
+  );
+}
+
+export function CalendarScene()
+{
+  return (
+    <svg className="calendar-scene" aria-hidden="true" viewBox="0 0 320 300" fill="#fff" stroke="#1a1a1a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 46h280v251H20z"/>
+      <path d="M20 46h280v54H20z" fill="#1a1a1a"/>
+      <path d="M90 24v40M230 24v40" stroke="#fff" strokeWidth="18"/>
+      <path d="M90 24v40M230 24v40" strokeWidth="9"/>
+      <path d="M20 149h280M20 198h280M20 247h280M76 100v197M132 100v197M188 100v197M244 100v197" fill="none" strokeWidth="3"/>
+      <path className="check" d="M188 172l26 30 50-72" fill="none" stroke="#2f6b47" strokeWidth="15"/>
     </svg>
   );
 }

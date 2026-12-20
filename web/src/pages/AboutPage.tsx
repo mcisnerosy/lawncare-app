@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { GrassClipping } from "../components/Drawings";
+import { Edger } from "../components/Drawings";
 import { useTitle } from "../data/useTitle";
 
 export function AboutPage()
@@ -15,7 +15,7 @@ export function AboutPage()
         <p>{t("about.community")}</p>
         <p>{t("about.today")}</p>
       </div>
-      <GrassClipping />
+      <Edger />
     </div>
   );
 }

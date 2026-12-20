@@ -1,9 +1,14 @@
 /* Without animations, every drawing shows its last frame. Each animation ends
    within 5 seconds, so nothing keeps moving while someone reads. */
 
+/* A drawing waits on its first frame until its section is on the screen. */
+.is-waiting * {
+  animation-play-state: paused !important;
+}
+
 .mowing-scene {
-  --mower-width: 300px;
-  --wheel-turns: 4;
+  --mower-width: 320px;
+  --wheel-turns: 3;
 
   position: relative;
   height: calc(var(--mower-width) * 0.6);
@@ -19,43 +24,103 @@
   inset: auto 0 0;
 }
 
-/* The picture has an empty bottom row, hidden here, or a faint line shows above the grass. */
 .cut-grass,
 .tall-grass {
-  bottom: -1px;
   background: url("../assets/lawn.svg") repeat-x left bottom;
 }
 
+/* The picture is empty at its top and bottom, or a faint line shows above the grass.
+   Moving it down hides the empty part. */
 .cut-grass {
+  bottom: -1px;
   height: 9px;
   background-size: 240px 9px;
 }
 
 /* Only the grass ahead of the mower's blades is still tall. */
 .tall-grass {
+  bottom: -3px;
   height: 44px;
   background-size: 240px 44px;
   clip-path: inset(0 0 0 calc(100% - var(--mower-width) * 0.24));
 }
 
-.mower {
+.mower,
+.truck,
+.weed-scene svg,
+.sun-scene,
+.calendar-scene {
   display: block;
+}
+
+.mower {
   width: var(--mower-width);
   margin-left: auto;
 }
 
 .back-wheel,
 .front-wheel,
+.truck-wheel,
+.edger-blade,
 .pump {
   transform-box: fill-box;
   transform-origin: center;
 }
 
-.grass-clipping {
-  transform-origin: 30% 100%;
+/* The clippings are gone by the last frame. */
+.clippings {
+  opacity: 0;
+}
+
+.weed-scene {
+  display: flex;
+  align-items: flex-end;
+}
+
+.weed-scene .sprayer {
+  width: 46%;
+}
+
+.weed {
+  width: 38%;
+}
+
+.weed-stem {
+  transform: rotate(42deg) scale(0.75);
+  transform-origin: 126px 250px;
+}
+
+/* The drops have fallen by the last frame. */
+.drops {
+  opacity: 0;
+}
+
+.truck-scene {
+  --wheel-turns: 7;
+
+  border-bottom: 3px solid var(--ink);
+  /* The truck starts outside the left edge. */
+  overflow: hidden;
+}
+
+.truck {
+  width: min(100%, 520px);
+  margin-left: auto;
+}
+
+.sun {
+  transform-origin: 300px 290px;
+}
+
+.check {
+  stroke-dasharray: 130;
 }
 
 @media (max-width: 760px) {
+  .truck-scene {
+    --wheel-turns: 5;
+  }
+
   .mowing-scene {
     --mower-width: 210px;
     --wheel-turns: 2;
@@ -86,11 +151,43 @@
 
   /* The small wheel turns more often to cover the same ground. */
   .front-wheel {
-    --wheel-turns: 10;
+    --wheel-turns: 8;
   }
 
-  .grass-clipping {
-    animation: grow 1.2s ease-out backwards, sway 1.8s ease-in-out 1.2s 2;
+  .truck {
+    animation: drive-in 3.5s cubic-bezier(0.2, 0.6, 0.3, 1) 0.3s backwards;
+  }
+
+  .truck-wheel {
+    animation: roll 3.5s cubic-bezier(0.2, 0.6, 0.3, 1) 0.3s backwards;
+  }
+
+  .drops {
+    animation: fall 0.6s ease-in 2.7s 3;
+  }
+
+  .weed-stem {
+    animation: droop 1s ease-in 3.8s backwards;
+  }
+
+  .sun {
+    animation: rise 4.5s ease-in-out 0.3s backwards;
+  }
+
+  .check {
+    animation: check 0.7s ease-out 0.8s backwards;
+  }
+
+  .edger-body {
+    animation: edge 4.5s ease-out backwards;
+  }
+
+  .edger-blade {
+    animation: spin 0.3s linear 15;
+  }
+
+  .clippings {
+    animation: fling 0.5s ease-out 9;
   }
 
   .pump {
@@ -115,13 +212,17 @@
   from { transform: rotate(calc(var(--wheel-turns) * -1turn)); }
 }
 
-@keyframes grow {
-  from { transform: scaleY(0); }
+@keyframes edge {
+  from { transform: translateX(60px); }
 }
 
-@keyframes sway {
-  25% { transform: rotate(4deg); }
-  75% { transform: rotate(-4deg); }
+@keyframes spin {
+  to { transform: rotate(-1turn); }
+}
+
+@keyframes fling {
+  from { opacity: 1; transform: translate(24px, 10px); }
+  to { opacity: 0; transform: translate(-24px, -16px); }
 }
 
 @keyframes pump {
@@ -130,4 +231,25 @@
 
 @keyframes spray {
   from { stroke-dashoffset: 30; }
+}
+
+@keyframes drive-in {
+  from { transform: translateX(-100vw); }
+}
+
+@keyframes fall {
+  from { opacity: 1; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(90px); }
+}
+
+@keyframes droop {
+  from { transform: none; }
+}
+
+@keyframes rise {
+  from { transform: rotate(-180deg); }
+}
+
+@keyframes check {
+  from { stroke-dashoffset: 130; }
 }

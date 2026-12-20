@@ -25,13 +25,65 @@
 
 /* Home */
 
-.home-intro {
-  margin: 20px 0 48px;
+.home-section {
+  margin: 0;
   font-size: 1.25rem;
 }
 
-.home-intro p {
+.home-section + .home-section {
+  margin-top: 56px;
+}
+
+.home-section h2 {
   margin: 0;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.home-section p {
+  max-width: 560px;
+  margin: 16px 0 0;
+}
+
+.home-section .contact-links {
+  margin-top: 8px;
+}
+
+.home-drawing {
+  margin-top: 8px;
+}
+
+/* The drawing stands on the line, with the text beside it. */
+.home-section.is-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 0 64px;
+  border-bottom: 3px solid var(--ink);
+}
+
+.is-split .home-text {
+  align-self: center;
+}
+
+.is-split .home-drawing {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+.sun-scene,
+.weed-scene {
+  width: min(100%, 400px);
+}
+
+.weed-scene {
+  justify-content: flex-end;
+}
+
+.calendar-scene {
+  width: min(64%, 240px);
 }
 
 /* Rows with a name on the left and the details on the right. */
@@ -78,7 +130,7 @@
 }
 
 .about svg {
-  width: min(30%, 280px);
+  width: min(40%, 380px);
   flex-shrink: 0;
 }
 
@@ -120,10 +172,6 @@
   color: var(--accent);
 }
 
-.home-intro .contact-links {
-  margin-top: 8px;
-}
-
 .public-footer {
   display: flex;
   flex-wrap: wrap;
@@ -146,6 +194,19 @@
     padding-block: 32px 64px;
   }
 
+  .home-section {
+    font-size: 1.125rem;
+  }
+
+  .home-section + .home-section {
+    margin-top: 48px;
+  }
+
+  .home-section.is-split {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
   .public-rows > div {
     grid-template-columns: 1fr;
     padding: 20px 0;
@@ -162,7 +223,7 @@
 
   .about svg {
     align-self: flex-end;
-    width: 160px;
+    width: 240px;
   }
 
   .faq-title {

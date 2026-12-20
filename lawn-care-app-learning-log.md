@@ -929,6 +929,8 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 **The design is minimal on purpose.** One font, black on white, square corners and plain text tabs. Green is kept for the logo, buttons and links. The public pages lead with the company name and simple rows of facts, because a visitor mainly wants to know what he does, where, and how to call.
 
-**Drawings instead of stock photos.** The mower, grass clipping and sprayer in `web/src/components/Drawings.tsx` were drawn for this project as SVG, so they need no license and stay sharp at any size. Real photos of finished jobs can replace them later.
+**Drawings instead of stock photos.** The mower, edger, sprayer, truck, sun and calendar in `web/src/components/Drawings.tsx` were drawn for this project as SVG, so they need no license and stay sharp at any size. Real photos of finished jobs can replace them later.
 
 **The drawings move, using only CSS.** On the home page the mower drives across and cuts the grass: the tall grass is clipped with the same timing as the mower, so the cut stays under it. No animation library is needed. Each animation plays once and ends within 5 seconds, which WCAG requires unless there is a pause button. People who turn animations off on their device see the finished drawing.
+
+**Each home section has its own drawing, which waits until it is on the screen.** `HomeSection` uses the browser's `IntersectionObserver`: the animation stays paused on its first frame until 75% of the drawing is visible, then plays once. Without this, the lower drawings would finish before anyone scrolled to them.

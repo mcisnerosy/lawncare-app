@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { ContactLinks } from "../components/ContactLinks";
-import { MowingScene } from "../components/Drawings";
+import { CalendarScene, MowingScene, SunScene, TruckScene, WeedScene } from "../components/Drawings";
+import { HomeSection } from "../components/HomeSection";
 import { useTitle } from "../data/useTitle";
-
-const facts = ["services", "area", "hours", "start"] as const;
 
 export function HomePage()
 {
@@ -12,22 +11,32 @@ export function HomePage()
 
   return (
     <>
-      <h1>Cisneros Landscaping</h1>
-
-      <div className="home-intro">
+      <HomeSection drawing={<MowingScene />}>
+        <h1>Cisneros Landscaping</h1>
         <p>{t("home.intro")}</p>
         <ContactLinks />
-      </div>
-      <MowingScene />
+      </HomeSection>
 
-      <dl className="public-rows">
-        {facts.map((fact) => (
-          <div key={fact}>
-            <dt>{t(`home.${fact}.label`)}</dt>
-            <dd>{t(`home.${fact}.text`)}</dd>
-          </div>
-        ))}
-      </dl>
+      <HomeSection drawing={<WeedScene />} isSplit>
+        <h2>{t("home.services.label")}</h2>
+        <p>{t("home.services.text")}</p>
+      </HomeSection>
+
+      <HomeSection drawing={<TruckScene />}>
+        <h2>{t("home.area.label")}</h2>
+        <p>{t("home.area.text")}</p>
+      </HomeSection>
+
+      <HomeSection drawing={<SunScene />} isSplit>
+        <h2>{t("home.hours.label")}</h2>
+        <p>{t("home.hours.text")}</p>
+      </HomeSection>
+
+      <HomeSection drawing={<CalendarScene />} isSplit>
+        <h2>{t("home.start.label")}</h2>
+        <p>{t("home.start.text")}</p>
+        <ContactLinks />
+      </HomeSection>
     </>
   );
 }
