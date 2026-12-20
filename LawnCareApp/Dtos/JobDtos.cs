@@ -23,9 +23,11 @@ public record CreateJobDto(
     [MaxLength(1000)] string? Notes = null
 );
 
+// PreviousStatus is the status the editor saw, so an old form can't undo a newer change.
 public record UpdateJobDto(
     [ReasonableDate] DateOnly ScheduledDate,
     VisitPeriod Period,
+    JobStatus PreviousStatus,
     JobStatus Status,
     RecurrencePattern Recurrence,
     [MaxLength(1000)] string? Notes = null

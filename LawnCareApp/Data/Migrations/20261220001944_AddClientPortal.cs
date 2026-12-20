@@ -85,7 +85,8 @@ namespace LawnCareApp.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Invitations_ClientId",
                 table: "Invitations",
-                column: "ClientId");
+                column: "ClientId",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Invitations_TokenHash",
@@ -105,6 +106,14 @@ namespace LawnCareApp.Data.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            // Written by hand: older versions treat every account as an admin, so client
+            // logins can't stay. They also don't know the two newest statuses.
+            migrationBuilder.Sql("""
+                DELETE FROM "AspNetUsers" WHERE "Id" IN
+                    (SELECT "UserId" FROM "AspNetUserRoles" WHERE "RoleId" = 'client');
+                UPDATE "Jobs" SET "Status" = 'Cancelled' WHERE "Status" IN ('Requested', 'Declined');
+                """);
+
             migrationBuilder.DropForeignKey(
                 name: "FK_Clients_AspNetUsers_UserId",
                 table: "Clients");

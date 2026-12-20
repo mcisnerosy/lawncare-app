@@ -8,6 +8,8 @@ import { Skeleton } from "./Skeleton";
 import "./AppShell.css";
 
 interface Notice {
+  // A new id makes screen readers announce the same text again.
+  id: number;
   text: string;
   isError?: boolean;
 }
@@ -82,14 +84,14 @@ export function AppShell<Data>({ load, navItems, children }: AppShellProps<Data>
     }
     catch
     {
-      setNotice({ text: t("errors.generic"), isError: true });
+      setNotice({ id: Date.now(), text: t("errors.generic"), isError: true });
     }
   }
 
   async function refresh(message: string)
   {
     await reload();
-    setNotice({ text: message });
+    setNotice({ id: Date.now(), text: message });
   }
 
   function renderContent()
@@ -119,8 +121,8 @@ export function AppShell<Data>({ load, navItems, children }: AppShellProps<Data>
     const context: ShellContext<Data> = {
       data,
       refresh,
-      announce: (text) => setNotice({ text }),
-      announceError: (text) => setNotice({ text, isError: true }),
+      announce: (text) => setNotice({ id: Date.now(), text }),
+      announceError: (text) => setNotice({ id: Date.now(), text, isError: true }),
     };
 
     return <Outlet context={context} />;
@@ -149,7 +151,7 @@ export function AppShell<Data>({ load, navItems, children }: AppShellProps<Data>
       </header>
 
       <main id="main" ref={mainRef} tabIndex={-1}>
-        <div role="status" className={`notice${notice?.isError ? " error-text" : ""}`}>{notice?.text}</div>
+        <div role="status" className={`notice${notice?.isError ? " error-text" : ""}`}>{notice && <span key={notice.id}>{notice.text}</span>}</div>
         {renderContent()}
       </main>
     </>

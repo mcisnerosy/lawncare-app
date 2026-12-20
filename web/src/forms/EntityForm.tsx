@@ -137,7 +137,9 @@ export function EntityForm({ fields, submitLabel, onSubmit, onCancel, describeEr
     if (type === "select")
     {
       return (
-        <select {...shared}>
+        // When the options change, the browser would silently pick another one. A new
+        // key starts the field over, so the user chooses again.
+        <select {...shared} key={options?.map((option) => option.value).join()}>
           <option value="" disabled>{t("fields.choose")}</option>
           {options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>

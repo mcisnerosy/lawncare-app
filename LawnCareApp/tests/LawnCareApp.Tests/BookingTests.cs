@@ -97,6 +97,44 @@ public class BookingTests(PostgresFixture app) : IClassFixture<PostgresFixture>
     }
 
     [Fact]
+    public async Task SavingAnOldForm_DoesNotUndoACancellation()
+    {
+        var client = await app.AddClientAsync();
+        var admin = await app.SignInAdminAsync();
+        var jobId = await app.AddJobAsync(client.PropertyId, Today.AddDays(100), JobStatus.Requested);
+
+        await client.Browser.PostAsync($"/api/portal/visits/{jobId}/cancel", null);
+        var save = await admin.PutAsJsonAsync($"/api/jobs/{jobId}", new
+        {
+            scheduledDate = Today.AddDays(100), period = "Morning", recurrence = "None",
+            previousStatus = "Requested", status = "Scheduled", notes = "Bring the ladder"
+        });
+
+        Assert.Equal(HttpStatusCode.Conflict, save.StatusCode);
+        await app.UseDatabaseAsync(async database =>
+            Assert.Equal(JobStatus.Cancelled, (await database.Jobs.SingleAsync(j => j.Id == jobId)).Status));
+    }
+
+    [Fact]
+    public async Task GeneratingAndRequesting_AtTheSameTime_BookTheDayOnce()
+    {
+        var client = await app.AddClientAsync();
+        var admin = await app.SignInAdminAsync();
+        var date = PostgresFixture.OpenDay(17);
+        // Cancelled, so the starting visit doesn't use up a slot another test needs.
+        var jobId = await app.AddJobAsync(
+            client.PropertyId, date.AddDays(-7), JobStatus.Cancelled, RecurrencePattern.Weekly);
+
+        await Task.WhenAll(
+            admin.PostAsJsonAsync($"/api/jobs/{jobId}/generate-occurrences", new GenerateOccurrencesDto(1)),
+            RequestVisitAsync(client, date, VisitPeriod.Afternoon));
+
+        await app.UseDatabaseAsync(async database =>
+            Assert.Equal(1, await database.Jobs.CountAsync(j =>
+                j.PropertyId == client.PropertyId && j.ScheduledDate == date.ToUtcMidnight())));
+    }
+
+    [Fact]
     public async Task AClient_CannotHoldMoreThanThreeOpenRequests()
     {
         var client = await app.AddClientAsync();

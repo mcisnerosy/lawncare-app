@@ -95,10 +95,18 @@ public class JobsController : ControllerBase
         job.ScheduledDate = request.ScheduledDate.ToUtcMidnight();
         job.Period = request.Period;
         job.Status = request.Status;
+        _dbContext.Entry(job).Property(j => j.Status).OriginalValue = request.PreviousStatus;
         job.Recurrence = request.Recurrence;
         job.Notes = request.Notes;
 
-        await _dbContext.SaveChangesAsync();
+        try
+        {
+            await _dbContext.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict();
+        }
 
         return NoContent();
     }
@@ -129,10 +137,15 @@ public class JobsController : ControllerBase
             return NotFound();
         }
 
-        // Two clicks at the same moment take turns, so the second sees the first one's dates.
+        // Takes turns with a second click and with this client's own requests, so each
+        // one sees the dates the other just added.
         await using var transaction = await _dbContext.Database.BeginTransactionAsync();
         await _dbContext.Database.ExecuteSqlAsync(
-            $"""SELECT 1 FROM "Properties" WHERE "Id" = {job.PropertyId} FOR UPDATE""");
+            $"""
+            SELECT 1 FROM "Clients"
+            WHERE "Id" = (SELECT "ClientId" FROM "Properties" WHERE "Id" = {job.PropertyId})
+            FOR UPDATE
+            """);
 
         // Any existing visit to the property blocks its date, including cancelled ones,
         // so generating again extends the series instead of duplicating it.

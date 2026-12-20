@@ -144,6 +144,11 @@
     padding: 12px 16px 0;
   }
 
+  .top-nav-actions {
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+
   .new-menu {
     right: 16px;
   }

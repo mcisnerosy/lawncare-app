@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ApiError } from "../api/client";
 import { answerRequest, generateOccurrences, jobsApi } from "../api/endpoints";
 import type { Job } from "../api/types";
 import { useAdmin } from "../data/adminData";
+import { useSingleAction } from "../data/useSingleAction";
 import { DeleteDialog } from "../forms/DeleteDialog";
 import { EntityForm } from "../forms/EntityForm";
 import { JobForm } from "../forms/JobForm";
@@ -13,22 +15,29 @@ import { RowAction } from "./RowAction";
 import { StatusText } from "./StatusText";
 
 // Jobs with every action available on them, shared by the jobs list and the property page.
-export function JobTable({ jobs }: { jobs: Job[] })
+export function JobTable({ jobs, caption }: { jobs: Job[]; caption?: string })
 {
   const { t } = useTranslation();
   const { data, refresh, announceError } = useAdmin();
   const [dialog, setDialog] = useState<{ kind: "edit" | "generate" | "delete"; job: Job }>();
 
+  const runOnce = useSingleAction();
   const closeDialog = () => setDialog(undefined);
 
   async function complete(job: Job)
   {
     try
     {
-      await jobsApi.update(job.id, { ...job, status: "Completed" });
+      await jobsApi.update(job.id, { ...job, previousStatus: job.status, status: "Completed" });
     }
-    catch
+    catch (error)
     {
+      if (error instanceof ApiError && error.status === 409)
+      {
+        await refresh(t("notice.jobChanged"));
+        return;
+      }
+
       announceError(t("errors.generic"));
       return;
     }
@@ -61,12 +70,12 @@ export function JobTable({ jobs }: { jobs: Job[] })
       <div className="row-actions">
         {job.status === "Requested" && (
           <>
-            <RowAction label={t("actions.approve")} subject={subject} onClick={() => answer(job, "approve")} />
-            <RowAction label={t("actions.decline")} subject={subject} onClick={() => answer(job, "decline")} />
+            <RowAction label={t("actions.approve")} subject={subject} onClick={() => runOnce(() => answer(job, "approve"))} />
+            <RowAction label={t("actions.decline")} subject={subject} onClick={() => runOnce(() => answer(job, "decline"))} />
           </>
         )}
         {job.status === "Scheduled" && (
-          <RowAction label={t("actions.complete")} subject={subject} onClick={() => complete(job)} />
+          <RowAction label={t("actions.complete")} subject={subject} onClick={() => runOnce(() => complete(job))} />
         )}
         {isUnpaid && (
           <RowAction label={t("actions.registerPayment")} subject={subject} to={`/payments?new=1&job=${job.id}`} />
@@ -83,7 +92,7 @@ export function JobTable({ jobs }: { jobs: Job[] })
   return (
     <>
       <DataTable
-        caption={t("nav.jobs")}
+        caption={caption ?? t("nav.jobs")}
         emptyText={t("jobs.empty")}
         rows={jobs}
         rowKey={(job) => job.id}

@@ -79,7 +79,8 @@ namespace LawnCareApp.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClientId");
+                    b.HasIndex("ClientId")
+                        .IsUnique();
 
                     b.HasIndex("TokenHash")
                         .IsUnique();
@@ -116,6 +117,7 @@ namespace LawnCareApp.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -464,8 +466,8 @@ namespace LawnCareApp.Data.Migrations
             modelBuilder.Entity("LawnCareApp.Models.Invitation", b =>
                 {
                     b.HasOne("LawnCareApp.Models.Client", "Client")
-                        .WithMany()
-                        .HasForeignKey("ClientId")
+                        .WithOne()
+                        .HasForeignKey("LawnCareApp.Models.Invitation", "ClientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

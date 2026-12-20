@@ -105,6 +105,7 @@ public class AuthController : ControllerBase
 
         // Whoever knew the old password is signed out everywhere, then this browser starts fresh.
         await _sessionService.EndAllSessionsAsync(user);
+        await _invitationService.CancelForUserAsync(user);
 
         return await StartSessionAsync(user);
     }

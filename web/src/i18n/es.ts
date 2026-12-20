@@ -53,6 +53,10 @@ export const es = {
     Requested: "Solicitado", Scheduled: "Programado", Completed: "Completado", Cancelled: "Cancelado", Declined: "Rechazado",
   },
   period: { Morning: "por la mañana", Afternoon: "por la tarde" },
+  periodOption: { Morning: "Por la mañana", Afternoon: "Por la tarde" },
+  visitStatus: {
+    Requested: "Solicitada", Scheduled: "Programada", Completed: "Completada", Cancelled: "Cancelada", Declined: "Rechazada",
+  },
   recurrence: { None: "No se repite", Weekly: "Cada semana", Biweekly: "Cada dos semanas" },
   method: { Cash: "Efectivo", Venmo: "Venmo", Check: "Cheque", Zelle: "Zelle", DirectDeposit: "Depósito directo" },
   confirm: {
@@ -63,6 +67,7 @@ export const es = {
     saved: "Cambios guardados.", deleted: "Registro eliminado.", completed: "Trabajo completado.",
     generated_one: "Se creó {{count}} visita.", generated_other: "Se crearon {{count}} visitas.",
     approved: "Solicitud aprobada.", declined: "Solicitud rechazada.",
+    jobChanged: "Este trabajo cambió mientras tanto. No se guardaron tus cambios.",
     answerFailed: "No se pudo responder. Es posible que el cliente la haya cancelado.",
   },
   portal: {
@@ -70,6 +75,7 @@ export const es = {
     nothingUpcoming: "No tienes visitas próximas.", past: "Visitas anteriores", nothingPast: "Todavía no hay visitas anteriores.",
     noProperties: "Todavía no tienes una propiedad registrada. Comunícate con nosotros para agregarla.",
     requestHelp: "Elige un horario libre. Te lo reservamos hasta confirmar la visita.",
+    noSlots: "No hay horarios libres en los próximos 30 días.",
     when: "Día y horario", message: "Mensaje", send: "Enviar solicitud", sent: "Solicitud enviada.",
     cancel: "Cancelar solicitud", cancelled: "Solicitud cancelada.",
     cancelFailed: "No se pudo cancelar. Es posible que ya la hayan respondido.", visitDate: "Fecha de visita",
@@ -89,13 +95,13 @@ export const es = {
     copyFailed: "No se pudo copiar. Selecciona el enlace y cópialo.",
   },
   invitation: {
-    title: "Crea tu acceso", username: "Elige un usuario",
-    newHelp: "Hola, {{name}}. Elige un usuario y una contraseña para ver tus visitas.",
+    title: "Crea tu acceso", username: "Crea un nombre de usuario",
+    newHelp: "Hola, {{name}}. Crea un usuario y una contraseña para ver tus visitas.",
     resetHelp: "Elige una contraseña nueva. Tu usuario es {{username}}.",
-    invalid: "Este enlace no es válido o ya se usó. Pide uno nuevo.",
+    invalid: "Este enlace no es válido, venció o ya se usó. Pide uno nuevo.",
   },
   errors: {
-    username: "No disponible. Prueba otro usuario con letras y números, sin espacios.",
+    username: "Ese usuario ya existe o no es válido. Usa letras sin acentos ni ñ, y números, sin espacios.",
     required: "Completa este campo.", email: "Escribe un correo válido, por ejemplo ana@correo.com.",
     phone: "Escribe un teléfono válido, por ejemplo 574-555-0123.", state: "Usa 2 letras, por ejemplo IN.",
     zipCode: "Usa 5 dígitos, por ejemplo 46556.", amount: "Escribe un monto entre 0.01 y 100,000.",

@@ -51,6 +51,11 @@ export interface JobInput {
   notes: string | null;
 }
 
+export interface JobUpdate extends JobInput {
+  // The status on screen when editing began. The API refuses the save if it changed since.
+  previousStatus: JobStatus;
+}
+
 export interface PaymentInput {
   amount: number;
   method: PaymentMethod;

@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace LawnCareApp.Data.Migrations
 {
     [DbContext(typeof(LawnCareDbContext))]
-    [Migration("20261220000621_AddClientPortal")]
+    [Migration("20261220001944_AddClientPortal")]
     partial class AddClientPortal
     {
         /// <inheritdoc />
@@ -82,7 +82,8 @@ namespace LawnCareApp.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClientId");
+                    b.HasIndex("ClientId")
+                        .IsUnique();
 
                     b.HasIndex("TokenHash")
                         .IsUnique();
@@ -119,6 +120,7 @@ namespace LawnCareApp.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -467,8 +469,8 @@ namespace LawnCareApp.Data.Migrations
             modelBuilder.Entity("LawnCareApp.Models.Invitation", b =>
                 {
                     b.HasOne("LawnCareApp.Models.Client", "Client")
-                        .WithMany()
-                        .HasForeignKey("ClientId")
+                        .WithOne()
+                        .HasForeignKey("LawnCareApp.Models.Invitation", "ClientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

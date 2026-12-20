@@ -56,6 +56,10 @@ export const en: Translations = {
     Requested: "Requested", Scheduled: "Scheduled", Completed: "Completed", Cancelled: "Cancelled", Declined: "Declined",
   },
   period: { Morning: "morning", Afternoon: "afternoon" },
+  periodOption: { Morning: "Morning", Afternoon: "Afternoon" },
+  visitStatus: {
+    Requested: "Requested", Scheduled: "Scheduled", Completed: "Completed", Cancelled: "Cancelled", Declined: "Declined",
+  },
   recurrence: { None: "Does not repeat", Weekly: "Every week", Biweekly: "Every two weeks" },
   method: { Cash: "Cash", Venmo: "Venmo", Check: "Check", Zelle: "Zelle", DirectDeposit: "Direct deposit" },
   confirm: {
@@ -66,6 +70,7 @@ export const en: Translations = {
     saved: "Changes saved.", deleted: "Record deleted.", completed: "Job completed.",
     generated_one: "{{count}} visit created.", generated_other: "{{count}} visits created.",
     approved: "Request approved.", declined: "Request declined.",
+    jobChanged: "This job changed in the meantime. Your changes were not saved.",
     answerFailed: "Couldn't answer. The client may have cancelled it.",
   },
   portal: {
@@ -73,6 +78,7 @@ export const en: Translations = {
     nothingUpcoming: "You have no upcoming visits.", past: "Past visits", nothingPast: "No past visits yet.",
     noProperties: "You don't have a property on file yet. Contact us to add it.",
     requestHelp: "Choose an open time. We hold it for you until the visit is confirmed.",
+    noSlots: "There are no open times in the next 30 days.",
     when: "Day and time", message: "Message", send: "Send request", sent: "Request sent.",
     cancel: "Cancel request", cancelled: "Request cancelled.",
     cancelFailed: "Couldn't cancel. It may have already been answered.", visitDate: "Visit date",
@@ -92,13 +98,13 @@ export const en: Translations = {
     copyFailed: "Couldn't copy. Select the link and copy it.",
   },
   invitation: {
-    title: "Create your login", username: "Choose a username",
+    title: "Create your login", username: "Create a username",
     newHelp: "Hello, {{name}}. Choose a username and password to see your visits.",
     resetHelp: "Choose a new password. Your username is {{username}}.",
-    invalid: "This link isn't valid or was already used. Ask for a new one.",
+    invalid: "This link isn't valid, has expired, or was already used. Ask for a new one.",
   },
   errors: {
-    username: "Not available. Try another username with letters and numbers, no spaces.",
+    username: "That username is taken or not valid. Use unaccented letters and numbers, no spaces.",
     required: "Fill in this field.", email: "Enter a valid email, for example ana@mail.com.",
     phone: "Enter a valid phone number, for example 574-555-0123.", state: "Use 2 letters, for example IN.",
     zipCode: "Use 5 digits, for example 46556.", amount: "Enter an amount between 0.01 and 100,000.",

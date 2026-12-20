@@ -89,7 +89,7 @@ public class JobsControllerTests
 
         var controller = CreateController(context);
 
-        await controller.UpdateJob(1, new UpdateJobDto(Today, VisitPeriod.Morning, JobStatus.Completed, RecurrencePattern.None, null));
+        await controller.UpdateJob(1, new UpdateJobDto(Today, VisitPeriod.Morning, JobStatus.Scheduled, JobStatus.Completed, RecurrencePattern.None, null));
 
         var job = await context.Jobs.SingleAsync();
         Assert.Equal(JobStatus.Completed, job.Status);

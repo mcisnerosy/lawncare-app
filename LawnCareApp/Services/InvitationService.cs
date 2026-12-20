@@ -28,6 +28,11 @@ public class InvitationService
     // A new link replaces any earlier one for the same client.
     public async Task<string> CreateAsync(int clientId)
     {
+        // Two clicks at the same moment take turns, so the second replaces the first one's link.
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+        await _dbContext.Database.ExecuteSqlAsync(
+            $"""SELECT 1 FROM "Clients" WHERE "Id" = {clientId} FOR UPDATE""");
+
         var token = SecretToken.Create();
         var earlier = await _dbContext.Invitations.Where(i => i.ClientId == clientId).ToListAsync();
 
@@ -40,8 +45,22 @@ public class InvitationService
         });
 
         await _dbContext.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return token;
+    }
+
+    // An unused reset link must not outlive a password change. Clients can't see
+    // invitations, so the filter is skipped and the user id narrows it down instead.
+    public async Task CancelForUserAsync(IdentityUser user)
+    {
+        var unused = await _dbContext.Invitations
+            .IgnoreQueryFilters()
+            .Where(i => i.Client!.UserId == user.Id)
+            .ToListAsync();
+
+        _dbContext.Invitations.RemoveRange(unused);
+        await _dbContext.SaveChangesAsync();
     }
 
     public async Task<InvitationDto?> FindAsync(string token)

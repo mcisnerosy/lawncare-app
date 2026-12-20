@@ -16,6 +16,7 @@ export function RequestVisitForm({ close }: { close: () => void })
 
   const loadSlots = useCallback(() =>
   {
+    setHasLoadError(false);
     getOpenSlots().then(setSlots).catch(() => setHasLoadError(true));
   }, []);
 
@@ -27,14 +28,21 @@ export function RequestVisitForm({ close }: { close: () => void })
     return problem && t(`booking.${problem}`);
   }
 
-  if (hasLoadError)
+  // Once the form is open it stays open, so a failed reload can't erase the message.
+  if (!slots?.length)
   {
-    return <p role="alert">{t("errors.load")}</p>;
-  }
-
-  if (!slots)
-  {
-    return <p role="status">{t("app.loading")}</p>;
+    return (
+      <>
+        {hasLoadError && <p role="alert">{t("errors.load")}</p>}
+        {!hasLoadError && <p role="status">{t(slots ? "portal.noSlots" : "app.loading")}</p>}
+        <div className="form-buttons">
+          {hasLoadError && (
+            <button type="button" className="primary-button" onClick={loadSlots}>{t("actions.retry")}</button>
+          )}
+          <button type="button" className="text-button" onClick={close}>{t("actions.cancel")}</button>
+        </div>
+      </>
+    );
   }
 
   return (
@@ -47,7 +55,7 @@ export function RequestVisitForm({ close }: { close: () => void })
         {
           name: "slot", label: t("portal.when"), type: "select",
           options: slots.map(({ date, period }) => ({
-            value: `${date} ${period}`, label: `${formatDay(date)}, ${t(`period.${period}`)}`,
+            value: `${date} ${period}`, label: `${formatDay(date, "short")}, ${t(`period.${period}`)}`,
           })),
         },
         { name: "notes", label: t("portal.message"), type: "textarea", isOptional: true, maxLength: 1000 },

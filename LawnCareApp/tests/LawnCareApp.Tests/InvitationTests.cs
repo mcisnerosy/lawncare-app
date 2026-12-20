@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using LawnCareApp.Dtos;
 using LawnCareApp.Models;
@@ -95,6 +96,31 @@ public class InvitationTests : IAsyncLifetime
         var login = await _app.Factory.CreateBrowser()
             .PostAsJsonAsync("/api/auth/login", new LoginDto("rosa", "another long password"));
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+    }
+
+    [Fact]
+    public async Task InvitingTwiceAtOnce_LeavesOneWorkingLink()
+    {
+        var tokens = await Task.WhenAll(InviteAsync(), InviteAsync());
+
+        await _app.UseDatabaseAsync(async database => Assert.Equal(1, await database.Invitations.CountAsync()));
+        Assert.Equal(2, tokens.Distinct().Count());
+    }
+
+    [Fact]
+    public async Task ChangingThePassword_CancelsAnUnusedResetLink()
+    {
+        var accepted = await AcceptAsync(await InviteAsync(), "rosa");
+        var session = await accepted.Content.ReadFromJsonAsync<AccessTokenDto>();
+        var resetLink = await InviteAsync();
+
+        var browser = _app.Factory.CreateBrowser();
+        browser.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session!.Token);
+        var change = await browser.PostAsJsonAsync(
+            "/api/auth/change-password", new ChangePasswordDto(NewPassword, "another long password"));
+
+        Assert.Equal(HttpStatusCode.OK, change.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await AcceptAsync(resetLink)).StatusCode);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { ApiError } from "../api/client";
 import { jobsApi } from "../api/endpoints";
 import { jobStatuses, recurrencePatterns, visitPeriods, type Job, type JobInput } from "../api/types";
 import { useAdmin } from "../data/adminData";
@@ -40,7 +41,7 @@ export function JobForm({ job, defaultPropertyId, close }: JobFormProps)
         },
         {
           name: "period", label: t("fields.period"), type: "select", defaultValue: job?.period ?? "Morning",
-          options: visitPeriods.map((period) => ({ value: period, label: t(`period.${period}`) })),
+          options: visitPeriods.map((period) => ({ value: period, label: t(`periodOption.${period}`) })),
         },
         ...(job ? [statusField] : []),
         {
@@ -54,7 +55,25 @@ export function JobForm({ job, defaultPropertyId, close }: JobFormProps)
       onSubmit={async ({ propertyId, scheduledDate, period, status, recurrence, notes }) =>
       {
         const input = { scheduledDate, period, status: status ?? "Scheduled", recurrence, notes: notes || null } as JobInput;
-        await (job ? jobsApi.update(job.id, input) : jobsApi.create({ ...input, propertyId: Number(propertyId) }));
+
+        try
+        {
+          await (job
+            ? jobsApi.update(job.id, { ...input, previousStatus: job.status })
+            : jobsApi.create({ ...input, propertyId: Number(propertyId) }));
+        }
+        catch (error)
+        {
+          if (error instanceof ApiError && error.status === 409)
+          {
+            close();
+            await refresh(t("notice.jobChanged"));
+            return;
+          }
+
+          throw error;
+        }
+
         close();
         await refresh(t("notice.saved"));
       }}

@@ -39,9 +39,12 @@ namespace LawnCareApp.Data
                 .Property(p => p.Method)
                 .HasConversion<string>();
 
+            // Saving fails if the status changed since it was read, for example because
+            // the client cancelled.
             modelBuilder.Entity<Job>()
                 .Property(j => j.Status)
-                .HasConversion<string>();
+                .HasConversion<string>()
+                .IsConcurrencyToken();
             
             modelBuilder.Entity<Job>()
                 .Property(j => j.Recurrence)
@@ -57,6 +60,12 @@ namespace LawnCareApp.Data
 
             modelBuilder.Entity<ScheduleSlot>()
                 .HasKey(s => new { s.Date, s.Period });
+
+            // One live link per client.
+            modelBuilder.Entity<Invitation>()
+                .HasOne(i => i.Client)
+                .WithOne()
+                .HasForeignKey<Invitation>(i => i.ClientId);
 
             modelBuilder.Entity<Invitation>()
                 .HasIndex(i => i.TokenHash)

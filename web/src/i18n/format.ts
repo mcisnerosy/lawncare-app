@@ -17,9 +17,9 @@ export function formatDate(isoDate: string): string
 }
 
 // With the weekday, for choosing or remembering an upcoming day.
-export function formatDay(isoDate: string): string
+export function formatDay(isoDate: string, length: "long" | "short" = "long"): string
 {
-  return parseDate(isoDate).toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric" });
+  return parseDate(isoDate).toLocaleDateString(locale(), { weekday: length, month: length, day: "numeric" });
 }
 
 export function formatMoney(amount: number): string

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
@@ -20,14 +20,18 @@ export function InvitationPage()
   const [invitation, setInvitation] = useState<Invitation>();
   const [problem, setProblem] = useState<"invalid" | "failed">();
 
-  useEffect(() =>
+  const check = useCallback(() =>
   {
+    setProblem(undefined);
+    setInvitation(undefined);
     checkInvitation(token).then(setInvitation).catch((error) =>
     {
       const isRefused = error instanceof ApiError && (error.status === 404 || error.status === 400);
       setProblem(isRefused ? "invalid" : "failed");
     });
   }, [token]);
+
+  useEffect(check, [check]);
 
   function renderContent()
   {
@@ -36,7 +40,9 @@ export function InvitationPage()
       return (
         <div role="alert">
           <p>{t(problem === "invalid" ? "invitation.invalid" : "errors.load")}</p>
-          {problem === "invalid" && <Link to="/login">{t("login.title")}</Link>}
+          {problem === "invalid"
+            ? <Link to="/login">{t("login.title")}</Link>
+            : <button type="button" className="primary-button" onClick={check}>{t("actions.retry")}</button>}
         </div>
       );
     }
@@ -92,7 +98,7 @@ export function InvitationPage()
   return (
     <main className="login">
       <p className="login-wordmark">Cisneros Landscaping</p>
-      <PageHeader title={t("invitation.title")} />
+      <PageHeader title={t(invitation?.username ? "password.title" : "invitation.title")} />
       {renderContent()}
       <LanguageToggle />
     </main>

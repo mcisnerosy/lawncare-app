@@ -41,7 +41,7 @@ export function DashboardPage()
       {requests.length > 0 && (
         <section>
           <h2>{t("dashboard.requests")}</h2>
-          <JobTable jobs={requests} />
+          <JobTable jobs={requests} caption={t("dashboard.requests")} />
         </section>
       )}
 

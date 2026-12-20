@@ -1,6 +1,6 @@
 import { apiFetch } from "./client";
 import type {
-  AccessToken, Client, ClientInput, Invitation, Job, JobInput, Payment, PaymentInput, Portal, PortalVisit,
+  AccessToken, Client, ClientInput, Invitation, Job, JobInput, JobUpdate, Payment, PaymentInput, Portal, PortalVisit,
   Property, PropertyInput, Slot, VisitRequest,
 } from "./types";
 
@@ -32,7 +32,7 @@ function createResource<Entity, CreateInput, UpdateInput>(path: string)
 
 export const clientsApi = createResource<Client, ClientInput, ClientInput>("/api/clients");
 export const propertiesApi = createResource<Property, PropertyInput & { clientId: number }, PropertyInput>("/api/properties");
-export const jobsApi = createResource<Job, JobInput & { propertyId: number }, JobInput>("/api/jobs");
+export const jobsApi = createResource<Job, JobInput & { propertyId: number }, JobUpdate>("/api/jobs");
 export const paymentsApi = createResource<Payment, PaymentInput & { jobId: number }, PaymentInput>("/api/payments");
 
 export const generateOccurrences = (jobId: number, count: number) =>

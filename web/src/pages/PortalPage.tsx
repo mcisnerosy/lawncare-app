@@ -8,6 +8,7 @@ import { PageHeader } from "../components/PageHeader";
 import { RowAction } from "../components/RowAction";
 import { StatusText } from "../components/StatusText";
 import { useShell } from "../data/shell";
+import { useSingleAction } from "../data/useSingleAction";
 import { RequestVisitForm } from "../forms/RequestVisitForm";
 import { formatDate, formatDay, formatMoney, isoDateFromToday } from "../i18n/format";
 
@@ -18,14 +19,16 @@ export function PortalPage()
   const { data, refresh } = useShell<Portal>();
   const [isRequesting, setIsRequesting] = useState(false);
 
-  const isUpcoming = (visit: PortalVisit) =>
-    (visit.status === "Requested" || visit.status === "Scheduled") && visit.date >= isoDateFromToday();
+  const runOnce = useSingleAction();
+
+  // Declined and cancelled visits stay here until their day passes, so the client notices them.
+  const isUpcoming = (visit: PortalVisit) => visit.status !== "Completed" && visit.date >= isoDateFromToday();
 
   const upcoming = data.visits.filter(isUpcoming);
   const past = data.visits.filter((visit) => !isUpcoming(visit)).reverse();
 
   const streetOf = (visit: PortalVisit) => data.properties.find(({ id }) => id === visit.propertyId)?.street;
-  const describe = (visit: PortalVisit) => `${formatDay(visit.date)}, ${t(`period.${visit.period}`)}, ${streetOf(visit)}`;
+  const describe = (visit: PortalVisit) => `${isUpcoming(visit) ? formatDay(visit.date) : formatDate(visit.date)}, ${t(`period.${visit.period}`)}, ${streetOf(visit)}`;
 
   function dateOfVisit(visitId: number): string
   {
@@ -53,9 +56,9 @@ export function PortalPage()
           <li key={visit.id}>
             <span>{describe(visit)}</span>
             <span className="row-actions">
-              <StatusText status={visit.status} />
+              <StatusText status={visit.status} wording="visitStatus" />
               {isUpcoming(visit) && visit.status === "Requested" && (
-                <RowAction label={t("portal.cancel")} subject={describe(visit)} onClick={() => cancel(visit)} />
+                <RowAction label={t("portal.cancel")} subject={describe(visit)} onClick={() => runOnce(() => cancel(visit))} />
               )}
             </span>
           </li>

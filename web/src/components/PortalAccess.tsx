@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { createInvitation } from "../api/endpoints";
 import type { Client } from "../api/types";
 import { useAdmin } from "../data/adminData";
+import { useSingleAction } from "../data/useSingleAction";
 
 // Creates the one-time link a client uses to choose, or reset, their own password.
 export function PortalAccess({ client }: { client: Client })
@@ -10,6 +11,7 @@ export function PortalAccess({ client }: { client: Client })
   const { t } = useTranslation();
   const { announce, announceError } = useAdmin();
   const [link, setLink] = useState("");
+  const runOnce = useSingleAction();
   const linkId = useId();
 
   async function create()
@@ -43,7 +45,7 @@ export function PortalAccess({ client }: { client: Client })
   return (
     <div className="entity-form">
       <p>{t(client.hasLogin ? "invite.hasLogin" : "invite.noLogin")}</p>
-      <button type="button" className="primary-button" onClick={create}>
+      <button type="button" className="primary-button" onClick={() => runOnce(create)}>
         {t(client.hasLogin ? "invite.reset" : "invite.create")}
       </button>
 
