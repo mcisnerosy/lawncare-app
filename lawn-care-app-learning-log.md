@@ -914,3 +914,11 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 ---
 
 *(more entries added as the project progresses)*
+
+## 43. UI Refresh: New Sign-in Page
+
+**One frame for signing in and invitations.** `AuthFrame` draws the card, picture and title, so both pages match. The picture is our own SVG drawing, so there is no license to track, and it can be swapped for a real photo.
+
+**Signing in always opens the dashboard.** Before, the app sent people back to the page they were on when they signed out. The cost: after a session expires, they also start from the dashboard.
+
+**No underlines, by the owner's choice.** Links and text buttons stand out by color and weight instead. Underlines are the safest signal for people who can't tell colors apart, so bold text carries that job now. Form fields changed from a bottom line to a full box.

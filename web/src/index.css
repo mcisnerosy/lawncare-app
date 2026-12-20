@@ -3,7 +3,7 @@
   --muted: #6b6b6b;
   --border: #e3e1dc;
   --border-subtle: #eeece7;
-  --input-underline: #85827a;
+  --input-border: #85827a;
   --bg: #ffffff;
 
   --accent: #2f6b47;
@@ -42,9 +42,15 @@ textarea {
   color: inherit;
 }
 
+/* No underlines anywhere, so links stand out by color and weight. */
 a {
-  color: inherit;
-  text-underline-offset: 2px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-hover);
 }
 
 h1 {
@@ -105,15 +111,16 @@ section {
   display: inline-block;
   padding: 9px 16px;
   border: none;
+  border-radius: 6px;
   background: var(--accent);
   color: #ffffff;
   font-size: 0.875rem;
   font-weight: 600;
-  text-decoration: none;
   cursor: pointer;
 }
 
 .primary-button:hover {
+  color: #ffffff;
   background: var(--accent-hover);
 }
 
@@ -127,10 +134,13 @@ section {
   border: none;
   background: none;
   font-size: 0.8125rem;
+  color: var(--accent);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
   cursor: pointer;
+}
+
+.text-button:hover {
+  color: var(--ink);
 }
 
 /* Page layout */
@@ -226,15 +236,41 @@ section {
 .field select,
 .field textarea {
   width: 100%;
-  padding: 8px 2px;
-  border: none;
-  border-bottom: 1px solid var(--input-underline);
-  border-radius: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
   background: var(--bg);
 }
 
+/* The button to show a password sits inside the field. */
+.password-field {
+  display: block;
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 48px;
+}
+
+.password-field button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44px;
+  padding: 0 11px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.password-field svg {
+  display: block;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+}
+
 .field [aria-invalid="true"] {
-  border-bottom: 2px solid var(--status-cancelled);
+  border: 2px solid var(--status-cancelled);
 }
 
 .filter {
@@ -294,7 +330,7 @@ section {
 .time-options span {
   display: block;
   padding: 9px 16px;
-  border: 1px solid var(--input-underline);
+  border: 1px solid var(--input-border);
   font-weight: 600;
 }
 
@@ -379,54 +415,22 @@ section {
 .tab-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px;
+  gap: 8px;
   margin-bottom: 28px;
-  border-bottom: 1px solid var(--border);
 }
 
 .tab-list button {
-  padding: 10px 0;
+  padding: 8px 14px;
   border: none;
-  border-bottom: 2px solid transparent;
+  border-radius: 6px;
   background: none;
   font-weight: 600;
   cursor: pointer;
 }
 
 .tab-list [aria-selected="true"] {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-}
-
-/* Login */
-
-.login {
-  max-width: 360px;
-  margin: 0 auto;
-  padding: 15vh 24px 24px;
-}
-
-.login-wordmark {
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 700;
-}
-
-.login-eyebrow {
-  margin: 0 0 32px;
-  color: var(--muted);
-}
-
-.login h1 {
-  font-size: 1.125rem;
-}
-
-.login .primary-button {
-  width: 100%;
-}
-
-.login > .text-button {
-  margin-top: 24px;
+  background: var(--accent);
+  color: #ffffff;
 }
 
 /* Narrow screens: each table row becomes a card with its column names inline. */
