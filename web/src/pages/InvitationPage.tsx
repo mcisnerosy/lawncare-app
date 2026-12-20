@@ -5,8 +5,7 @@ import { ApiError } from "../api/client";
 import { checkInvitation } from "../api/endpoints";
 import type { Invitation } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
-import { LanguageToggle } from "../components/LanguageToggle";
-import { PageHeader } from "../components/PageHeader";
+import { AuthFrame } from "../components/AuthFrame";
 import { EntityForm } from "../forms/EntityForm";
 
 // Where a one-time link leads: a client picks a username and password, or only
@@ -96,11 +95,8 @@ export function InvitationPage()
   }
 
   return (
-    <main className="login">
-      <p className="login-wordmark">Cisneros Landscaping</p>
-      <PageHeader title={t(invitation?.username ? "password.title" : "invitation.title")} />
+    <AuthFrame title={t(invitation?.username ? "password.title" : "invitation.title")}>
       {renderContent()}
-      <LanguageToggle />
-    </main>
+    </AuthFrame>
   );
 }

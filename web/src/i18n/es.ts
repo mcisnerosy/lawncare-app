@@ -7,9 +7,13 @@ export const es = {
   },
   login: {
     title: "Iniciar sesión", username: "Usuario", password: "Contraseña", submit: "Entrar",
+    slogan: "Tu jardín, en buenas manos", forgot: "¿Olvidaste tu contraseña?",
+    forgotHelp: "Pide un enlace nuevo a Cisneros Landscaping.",
+    noAccount: "¿No tienes cuenta? Pide tu invitación a Cisneros Landscaping.",
     expired: "Tu sesión terminó. Vuelve a entrar para continuar.",
   },
   password: {
+    show: "Mostrar contraseña",
     title: "Cambiar contraseña", current: "Contraseña actual", new: "Contraseña nueva (mínimo 12 caracteres)",
     confirm: "Repite la contraseña nueva", changed: "Contraseña cambiada. Se cerraron tus otras sesiones.",
   },

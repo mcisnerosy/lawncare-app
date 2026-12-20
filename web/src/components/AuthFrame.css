@@ -1,0 +1,150 @@
+.auth-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 32px;
+  background: linear-gradient(60deg, #d9774a 25%, #2f6b47);
+}
+
+.auth-card {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  width: min(1080px, 100%);
+  min-height: 660px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #f7f7f5;
+}
+
+.auth-picture {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  border-radius: 8px;
+  background: #143524 url("../assets/lawn.svg") center / cover;
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.auth-brand img {
+  width: 60px;
+  height: 60px;
+  padding: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.auth-slogan {
+  margin: 0 0 24px;
+  font-size: 1.75rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.auth-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(440px, 100%);
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.auth-content > .text-button {
+  align-self: flex-end;
+}
+
+.auth-person {
+  width: 56px;
+  margin: 16px auto 8px;
+  fill: none;
+  stroke: #8f8f8b;
+  stroke-width: 1.8;
+}
+
+.auth-content h1 {
+  margin-bottom: 28px;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.auth-content .primary-button {
+  width: 100%;
+  padding: 14px;
+}
+
+.auth-help {
+  margin: 24px 0 0;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.auth-forgot {
+  font-size: 0.875rem;
+  text-align: right;
+}
+
+.auth-forgot summary {
+  color: var(--accent);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.auth-forgot summary::-webkit-details-marker {
+  display: none;
+}
+
+.auth-forgot p {
+  margin: 4px 0 0;
+}
+
+/* The picture becomes a banner above the form. */
+@media (max-width: 760px) {
+  .auth-page {
+    padding: 16px;
+  }
+
+  .auth-card {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .auth-picture {
+    min-height: 170px;
+    padding: 14px;
+    /* Darker, because the text sits right on top of the house here. */
+    background-color: #5d6b63;
+    background-blend-mode: multiply;
+  }
+
+  .auth-brand img {
+    width: 44px;
+    height: 44px;
+    padding: 9px;
+  }
+
+  .auth-brand {
+    font-size: 1.25rem;
+  }
+
+  .auth-slogan {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .auth-content {
+    padding: 12px 8px 16px;
+  }
+}

@@ -10,9 +10,13 @@ export const en: Translations = {
   },
   login: {
     title: "Sign in", username: "Username", password: "Password", submit: "Sign in",
+    slogan: "Your lawn, in good hands", forgot: "Forgot your password?",
+    forgotHelp: "Ask Cisneros Landscaping for a new link.",
+    noAccount: "No account yet? Ask Cisneros Landscaping for an invitation.",
     expired: "Your session ended. Sign in again to continue.",
   },
   password: {
+    show: "Show password",
     title: "Change password", current: "Current password", new: "New password (at least 12 characters)",
     confirm: "Repeat the new password", changed: "Password changed. Your other sessions were signed out.",
   },
