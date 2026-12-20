@@ -5,7 +5,7 @@ export function Brand()
 {
   return (
     <Link to="/" className="brand">
-      <img src="/favicon.svg" alt="" />
+      <img src="/logo.png" alt="" />
       Cisneros Landscaping
     </Link>
   );
