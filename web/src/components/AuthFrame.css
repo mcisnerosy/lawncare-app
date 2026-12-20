@@ -33,6 +33,16 @@
   background: #ffffff;
 }
 
+/* Drawn inside the white circle, because green is hard to see on the photo. */
+.auth-picture .brand:focus-visible {
+  outline: none;
+}
+
+.auth-picture .brand:focus-visible img {
+  outline: 2px solid var(--accent);
+  outline-offset: -6px;
+}
+
 .auth-slogan {
   grid-row: 3;
   align-self: end;
@@ -51,7 +61,8 @@
   justify-content: center;
   width: min(568px, 100%);
   margin: 0 auto;
-  padding: 24px;
+  /* The space at the top keeps the title below the language button. */
+  padding: 64px 24px 24px;
   font-size: 1.0625rem;
 }
 
@@ -148,6 +159,10 @@
   .auth-slogan {
     margin: 0;
     font-size: 1.25rem;
+  }
+
+  .auth-forgot summary {
+    padding: 10px 0;
   }
 
   .auth-content {

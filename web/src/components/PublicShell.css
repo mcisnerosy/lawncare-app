@@ -10,6 +10,8 @@
 .public-site main {
   flex: 1;
   padding: 56px var(--page-side) 96px;
+  /* The swirling grass may pass the edge of a small screen without making it scroll sideways. */
+  overflow-x: clip;
 }
 
 .public-site .top-nav {
@@ -200,6 +202,11 @@
 
   .public-site main {
     padding-block: 32px 64px;
+  }
+
+  /* Easier to tap. */
+  .contact-links a {
+    padding: 10px 0;
   }
 
   .home-section {

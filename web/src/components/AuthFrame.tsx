@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useTitle } from "../data/useTitle";
 import { Brand } from "./Brand";
@@ -9,11 +9,15 @@ import "./AuthFrame.css";
 export function AuthFrame({ title, children }: { title: string; children: ReactNode })
 {
   const { t } = useTranslation();
+  const mainRef = useRef<HTMLElement>(null);
 
   useTitle(title);
 
+  // Keyboards and screen readers start from the new page, not from the button that led here.
+  useEffect(() => mainRef.current?.focus({ preventScroll: true }), []);
+
   return (
-    <main className="auth-page">
+    <main className="auth-page" ref={mainRef} tabIndex={-1}>
       <div className="auth-picture">
         <Brand />
         <p className="auth-slogan">{t("login.slogan")}</p>

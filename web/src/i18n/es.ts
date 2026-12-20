@@ -28,7 +28,7 @@ export const es = {
     },
     time: {
       question: "¿Puedo elegir una hora exacta?",
-      answer: "Eliges el día y la parte del día, no una hora exacta. El clima y el tamaño de cada jardín cambian cuánto dura cada trabajo.",
+      answer: "Eliges el día y la parte del día, no una hora exacta. Cuánto dura cada trabajo depende del clima y del tamaño del jardín.",
     },
     confirmed: {
       question: "¿Cómo sé que mi visita está confirmada?",
