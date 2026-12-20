@@ -3,10 +3,14 @@ import { useAuth } from "./auth/AuthContext";
 import { AdminShell } from "./components/AdminShell";
 import { PortalShell } from "./components/PortalShell";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { PublicShell } from "./components/PublicShell";
+import { AboutPage } from "./pages/AboutPage";
 import { AvailabilityPage } from "./pages/AvailabilityPage";
 import { ClientDetailPage } from "./pages/ClientDetailPage";
 import { ClientsPage } from "./pages/ClientsPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { FaqPage } from "./pages/FaqPage";
+import { HomePage } from "./pages/HomePage";
 import { InvitationPage } from "./pages/InvitationPage";
 import { JobsPage } from "./pages/JobsPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -22,12 +26,17 @@ export default function App()
 
   return (
     <Routes>
+      <Route element={<PublicShell />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/faq" element={<FaqPage />} />
+      </Route>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/invitation" element={<InvitationPage />} />
       <Route element={<ProtectedRoute>{isClient ? <PortalShell /> : <AdminShell />}</ProtectedRoute>}>
-        {isClient ? <Route path="/" element={<PortalPage />} /> : (
+        {isClient ? <Route path="/portal" element={<PortalPage />} /> : (
           <>
-            <Route path="/" element={<DashboardPage />} />
+            <Route path="/portal" element={<DashboardPage />} />
             <Route path="/clients" element={<ClientsPage />} />
             <Route path="/clients/:id" element={<ClientDetailPage />} />
             <Route path="/properties" element={<PropertiesPage />} />
@@ -38,7 +47,7 @@ export default function App()
           </>
         )}
         <Route path="/password" element={<PasswordPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/portal" replace />} />
       </Route>
     </Routes>
   );

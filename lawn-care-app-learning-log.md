@@ -922,3 +922,7 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 **Signing in always opens the dashboard.** Before, the app sent people back to the page they were on when they signed out. The cost: after a session expires, they also start from the dashboard.
 
 **No underlines, by the owner's choice.** Links and text buttons stand out by color and weight instead. Underlines are the safest signal for people who can't tell colors apart, so bold text carries that job now. Form fields changed from a bottom line to a full box.
+
+**A public site now comes before the login.** Home, About and FAQ are open to everyone at `/`, `/about` and `/faq`. The signed-in dashboard moved from `/` to `/portal`, so one address never means two different pages. The header's portal button goes to `/portal`, which sends signed-out visitors to the login.
+
+**The public text only says what the app or the owner confirmed.** Phone and email live in `web/src/data/business.ts` and stay hidden while empty.

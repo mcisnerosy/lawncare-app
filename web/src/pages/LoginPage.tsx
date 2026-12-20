@@ -17,7 +17,7 @@ export function LoginPage()
 
   if (session === "signedIn")
   {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/portal" replace />;
   }
 
   return (

@@ -1,6 +1,8 @@
 # Frontend
 
-React and TypeScript app for the lawn care API. Admins and clients sign in at the same place and see different screens.
+React and TypeScript app for the lawn care API. Admins and clients sign in at the same place and see different screens. Visitors without an account see the public pages: Home, About and FAQ.
+
+The phone and email shown to visitors are set in `src/data/business.ts`.
 
 ## Run
 

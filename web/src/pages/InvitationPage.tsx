@@ -87,7 +87,7 @@ export function InvitationPage()
             }
 
             await acceptInvitation(token, password, username ?? null);
-            navigate("/", { replace: true });
+            navigate("/portal", { replace: true });
           }}
         />
       </>

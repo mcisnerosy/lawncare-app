@@ -18,7 +18,7 @@ export function AdminShell()
     <AppShell
       load={loadAdminData}
       navItems={[
-        { to: "/", label: t("nav.dashboard") },
+        { to: "/portal", label: t("nav.dashboard") },
         { to: "/clients", label: t("nav.clients") },
         { to: "/properties", label: t("nav.properties") },
         { to: "/jobs", label: t("nav.jobs") },

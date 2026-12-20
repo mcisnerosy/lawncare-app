@@ -5,8 +5,58 @@ export const en: Translations = {
   app: { skipToContent: "Skip to content", loading: "Loading data" },
   nav: {
     availability: "Availability",
+    home: "Home", about: "About", faq: "FAQ", portal: "Client portal",
     main: "Main", dashboard: "Dashboard", clients: "Clients", properties: "Properties",
     jobs: "Jobs", payments: "Payments", new: "New", logout: "Sign out", password: "Password",
+  },
+  home: {
+    title: "A well-kept lawn, without the hassle",
+    intro: "We take care of your lawn and garden with regular visits or whenever you need one. You pick the day and we do the work.",
+    hours: "Monday to Saturday, 7 am to 9 pm", stepsTitle: "How to get started",
+    steps: {
+      contact: { title: "Talk to us", text: "Tell us where your property is and what your yard needs." },
+      invitation: { title: "Get your invitation", text: "We send you a personal link to create your portal account." },
+      visit: { title: "Pick your day", text: "Request a visit on the calendar and we confirm it." },
+    },
+  },
+  about: {
+    who: "Cisneros Landscaping takes care of lawns and gardens. We do one-time, weekly or every-two-weeks visits, depending on what your property needs.",
+    personal: "The owner reviews every request before confirming it. That way we only accept visits we can do well.",
+    portal: "In the client portal you can see your upcoming visits, request a new one and check your payments, in Spanish or English.",
+  },
+  faq: {
+    join: {
+      question: "How do I become a client?",
+      answer: "Get in touch with us. We add your property and send you a link to create your portal account.",
+    },
+    hours: {
+      question: "What days and hours do you work?",
+      answer: "Monday to Saturday: morning (7 am to 12 pm), afternoon (12 pm to 5 pm) or evening (5 pm to 9 pm). The portal calendar shows which days are available.",
+    },
+    time: {
+      question: "Can I choose an exact time?",
+      answer: "You choose the day and the part of the day, not an exact time. The weather and the size of each yard change how long a job takes.",
+    },
+    confirmed: {
+      question: "How do I know my visit is confirmed?",
+      answer: "When you send a request, the portal shows it as Requested. Once we accept it, it changes to Scheduled.",
+    },
+    recurring: {
+      question: "Do you offer regular visits?",
+      answer: "Yes. We can schedule visits every week or every two weeks.",
+    },
+    cancel: {
+      question: "How do I cancel a visit?",
+      answer: "If we haven't confirmed it yet, you can cancel it in the portal. If it's already scheduled, get in touch with us.",
+    },
+    pay: {
+      question: "How can I pay?",
+      answer: "We accept cash, check, Venmo, Zelle and direct deposit. The portal shows the payments we have recorded, but it doesn't take payments online.",
+    },
+    password: {
+      question: "What if I forgot my password?",
+      answer: "Ask us for a new link and you can choose another one.",
+    },
   },
   login: {
     title: "Sign in", username: "Username", password: "Password", submit: "Sign in",

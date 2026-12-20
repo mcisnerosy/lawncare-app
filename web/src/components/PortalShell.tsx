@@ -5,5 +5,5 @@ import { AppShell } from "./AppShell";
 export function PortalShell()
 {
   const { t } = useTranslation();
-  return <AppShell load={getPortal} navItems={[{ to: "/", label: t("portal.visits") }]} />;
+  return <AppShell load={getPortal} navItems={[{ to: "/portal", label: t("portal.visits") }]} />;
 }

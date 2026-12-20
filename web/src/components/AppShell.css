@@ -11,8 +11,17 @@
   background: var(--bg);
 }
 
-.top-nav-wordmark {
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
   font-weight: 700;
+}
+
+.brand img {
+  width: 28px;
+  height: 28px;
 }
 
 .top-nav-links {

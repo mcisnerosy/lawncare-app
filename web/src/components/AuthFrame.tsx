@@ -1,5 +1,7 @@
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useTitle } from "../data/useTitle";
+import { Brand } from "./Brand";
 import { LanguageToggle } from "./LanguageToggle";
 import "./AuthFrame.css";
 
@@ -8,18 +10,12 @@ export function AuthFrame({ title, children }: { title: string; children: ReactN
 {
   const { t } = useTranslation();
 
-  useEffect(() =>
-  {
-    document.title = `${title} | Cisneros Landscaping`;
-  }, [title]);
+  useTitle(title);
 
   return (
     <main className="auth-page">
       <div className="auth-picture">
-        <p className="auth-brand">
-          <img src="/favicon.svg" alt="" />
-          Cisneros Landscaping
-        </p>
+        <Brand />
         <p className="auth-slogan">{t("login.slogan")}</p>
       </div>
 
