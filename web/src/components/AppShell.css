@@ -152,3 +152,18 @@
     right: 16px;
   }
 }
+
+/* Opens the menu right below its button, wherever the button is. Older browsers use the fixed spot above. */
+@supports (position-area: bottom) {
+  [popovertarget="new-menu"] {
+    anchor-name: --new-button;
+  }
+
+  .new-menu {
+    position-anchor: --new-button;
+    position-area: bottom span-left;
+    position-try-fallbacks: flip-inline;
+    inset: auto;
+    margin-top: 4px;
+  }
+}
