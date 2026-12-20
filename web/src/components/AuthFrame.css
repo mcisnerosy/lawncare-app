@@ -8,9 +8,11 @@
 
 /* Darker at the top and bottom, so the white text is readable on any part of the photo. */
 .auth-picture {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  /* Equal rows above and below keep the logo in the exact middle. */
+  grid-template-rows: 1fr auto 1fr;
+  row-gap: 8px;
+  justify-items: center;
   padding: 32px;
   background:
     linear-gradient(rgba(6, 20, 13, 0.75), rgba(6, 20, 13, 0.1) 35%, rgba(6, 20, 13, 0.1) 60%, rgba(6, 20, 13, 0.75)),
@@ -19,19 +21,21 @@
 }
 
 .auth-picture .brand {
-  align-self: flex-start;
+  grid-row: 2;
 }
 
 .auth-picture .brand img {
   display: block;
-  width: 72px;
-  height: 72px;
-  padding: 11px;
+  width: 168px;
+  height: 168px;
+  padding: 26px;
   border-radius: 50%;
   background: #ffffff;
 }
 
 .auth-slogan {
+  grid-row: 3;
+  align-self: end;
   margin: 0 0 24px;
   font-size: 1.75rem;
   font-family: var(--logo-font);
@@ -136,9 +140,9 @@
   }
 
   .auth-picture .brand img {
-    width: 52px;
-    height: 52px;
-    padding: 8px;
+    width: 80px;
+    height: 80px;
+    padding: 12px;
   }
 
   .auth-slogan {
