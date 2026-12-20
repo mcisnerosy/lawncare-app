@@ -2,9 +2,19 @@ namespace LawnCareApp.Models;
 
 public enum JobStatus
 {
+    // Asked for by a client and waiting for an answer. Already holds its spot.
+    Requested,
     Scheduled,
     Completed,
-    Cancelled
+    Cancelled,
+    Declined
+}
+
+public enum VisitPeriod
+{
+    Morning,
+    Afternoon,
+    Evening
 }
 
 public enum RecurrencePattern
@@ -21,6 +31,7 @@ public class Job
     public Property? Property { get; set; }
 
     public DateTime ScheduledDate { get; set; }
+    public VisitPeriod Period { get; set; } = VisitPeriod.Morning;
     public JobStatus Status { get; set; } = JobStatus.Scheduled;
     public RecurrencePattern Recurrence { get; set; } = RecurrencePattern.None;
     public string? Notes { get; set; }

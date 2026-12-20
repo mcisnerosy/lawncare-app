@@ -45,7 +45,7 @@ Not just touched, actually understood well enough to defend:
 
 **Phase 3 — Security and Sensitive Data Handling (complete).** Input validation and sanitization hardening, rate limiting, real secrets management (moving the JWT signing key and connection strings out of plaintext config), and encryption at rest for sensitive fields.
 
-**Phase 4 — Client-Facing Portal (a hard requirement, not a stretch goal).** Separate client accounts, data access properly scoped so clients only see their own information, an appointment request flow with real conflict checking, and correct concurrency handling at the database level. This phase carries the most important "this person actually understands backend engineering" signal in the whole project.
+**Phase 4 — Client-Facing Portal (complete, a hard requirement and not a stretch goal).** Separate client accounts, data access properly scoped so clients only see their own information, an appointment request flow with real conflict checking, and correct concurrency handling at the database level. This phase carries the most important "this person actually understands backend engineering" signal in the whole project.
 
 **Phase 5 — Performance, Observability, and Deployment.** Caching with real invalidation, structured logging, Docker containerization (including finally containerizing PostgreSQL itself, deliberately deferred until here), and a proper staging environment with seeded fake data.
 

@@ -1,10 +1,12 @@
+import type { AccessToken, Role } from "./types";
+
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:5072";
 
 // The access token lives only in this variable, where injected scripts can't read it
 // from storage. Page refreshes get a new one through the HttpOnly refresh cookie.
 let token: string | null = null;
 let onSessionExpired = () => {};
-let pendingRestore: Promise<boolean> | null = null;
+let pendingRestore: Promise<Role | null> | null = null;
 
 export function setToken(newToken: string | null)
 {
@@ -20,20 +22,24 @@ export class ApiError extends Error
 {
   status: number;
   invalidFields: string[];
+  // Names the reason when the API has several for the same status.
+  code?: string;
 
-  constructor(status: number, invalidFields: string[])
+  constructor(status: number, invalidFields: string[], code?: string)
   {
     super(`Request failed with status ${status}`);
     this.status = status;
     this.invalidFields = invalidFields;
+    this.code = code;
   }
 }
 
 // Validation failures name the bad fields in PascalCase, forms use camelCase.
-async function readInvalidFields(response: Response): Promise<string[]>
+async function readError(response: Response): Promise<ApiError>
 {
   const body = await response.json().catch(() => null);
-  return Object.keys(body?.errors ?? {}).map((name) => name.charAt(0).toLowerCase() + name.slice(1));
+  const invalidFields = Object.keys(body?.errors ?? {}).map((name) => name.charAt(0).toLowerCase() + name.slice(1));
+  return new ApiError(response.status, invalidFields, body?.code);
 }
 
 function send(path: string, method: string, body?: unknown): Promise<Response>
@@ -50,13 +56,13 @@ function send(path: string, method: string, body?: unknown): Promise<Response>
   });
 }
 
-async function requestNewToken(): Promise<boolean>
+async function requestNewToken(): Promise<Role | null>
 {
   const response = await send("/api/auth/refresh", "POST");
 
   if (response.status === 401)
   {
-    return false;
+    return null;
   }
 
   if (!response.ok)
@@ -64,13 +70,14 @@ async function requestNewToken(): Promise<boolean>
     throw new ApiError(response.status, []);
   }
 
-  token = (await response.json()).token;
-  return true;
+  const session: AccessToken = await response.json();
+  token = session.token;
+  return session.role;
 }
 
-// Resolves to whether the browser still has a valid session. Requests that expire
+// Resolves to the role of the signed-in user, or null without a valid session. Requests that expire
 // at the same moment share one refresh instead of each starting their own.
-export function restoreSession(): Promise<boolean>
+export function restoreSession(): Promise<Role | null>
 {
   pendingRestore ??= requestNewToken().finally(() =>
   {
@@ -102,7 +109,7 @@ export async function apiFetch<T>(path: string, method = "GET", body?: unknown):
 
   if (!response.ok)
   {
-    throw new ApiError(response.status, await readInvalidFields(response));
+    throw await readError(response);
   }
 
   return response.status === 204 ? (undefined as T) : response.json();

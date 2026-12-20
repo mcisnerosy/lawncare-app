@@ -1,24 +1,35 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import { loadAdminData, type AdminContext, type AdminData } from "../data/adminData";
+import type { ShellContext } from "../data/shell";
 import { LanguageToggle } from "./LanguageToggle";
 import { Skeleton } from "./Skeleton";
 import "./AppShell.css";
 
 interface Notice {
+  // A new id makes screen readers announce the same text again.
+  id: number;
   text: string;
   isError?: boolean;
 }
 
-export function AppShell()
+interface AppShellProps<Data> {
+  // Must not be created during rendering, because a new function loads the data again.
+  load: () => Promise<Data>;
+  navItems: { to: string; label: string }[];
+  // Extra header buttons.
+  children?: ReactNode;
+}
+
+// The frame around every signed-in page. Admins and clients get different data and links.
+export function AppShell<Data>({ load, navItems, children }: AppShellProps<Data>)
 {
   const { t } = useTranslation();
   const { logout } = useAuth();
   const { pathname } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
-  const [data, setData] = useState<AdminData>();
+  const [data, setData] = useState<Data>();
   const [hasLoadError, setHasLoadError] = useState(false);
   const [notice, setNotice] = useState<Notice>();
 
@@ -28,14 +39,14 @@ export function AppShell()
   {
     try
     {
-      setData(await loadAdminData());
+      setData(await load());
       setHasLoadError(false);
     }
     catch
     {
       setHasLoadError(true);
     }
-  }, []);
+  }, [load]);
 
   useEffect(() =>
   {
@@ -73,30 +84,15 @@ export function AppShell()
     }
     catch
     {
-      setNotice({ text: t("errors.generic"), isError: true });
+      setNotice({ id: Date.now(), text: t("errors.generic"), isError: true });
     }
   }
 
   async function refresh(message: string)
   {
     await reload();
-    setNotice({ text: message });
+    setNotice({ id: Date.now(), text: message });
   }
-
-  const navItems = [
-    { to: "/", label: t("nav.dashboard") },
-    { to: "/clients", label: t("nav.clients") },
-    { to: "/properties", label: t("nav.properties") },
-    { to: "/jobs", label: t("nav.jobs") },
-    { to: "/payments", label: t("nav.payments") },
-  ];
-
-  const newItems = [
-    { to: "/clients?new=1", label: t("clients.new") },
-    { to: "/properties?new=1", label: t("properties.new") },
-    { to: "/jobs?new=1", label: t("jobs.new") },
-    { to: "/payments?new=1", label: t("payments.new") },
-  ];
 
   function renderContent()
   {
@@ -122,11 +118,11 @@ export function AppShell()
       );
     }
 
-    const context: AdminContext = {
+    const context: ShellContext<Data> = {
       data,
       refresh,
-      announce: (text) => setNotice({ text }),
-      announceError: (text) => setNotice({ text, isError: true }),
+      announce: (text) => setNotice({ id: Date.now(), text }),
+      announceError: (text) => setNotice({ id: Date.now(), text, isError: true }),
     };
 
     return <Outlet context={context} />;
@@ -150,22 +146,12 @@ export function AppShell()
           <Link className="text-button" to="/password">{t("nav.password")}</Link>
           <button type="button" className="text-button" onClick={handleLogout}>{t("nav.logout")}</button>
 
-          {/* The native popover handles Escape, outside clicks, and focus return. */}
-          <button type="button" className="primary-button" popoverTarget="new-menu">+ {t("nav.new")}</button>
-          <ul id="new-menu" popover="auto" className="new-menu">
-            {newItems.map((item) => (
-              <li key={item.to}>
-                <Link to={item.to} onClick={() => document.getElementById("new-menu")?.hidePopover()}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {children}
         </div>
       </header>
 
       <main id="main" ref={mainRef} tabIndex={-1}>
-        <div role="status" className={`notice${notice?.isError ? " error-text" : ""}`}>{notice?.text}</div>
+        <div role="status" className={`notice${notice?.isError ? " error-text" : ""}`}>{notice && <span key={notice.id}>{notice.text}</span>}</div>
         {renderContent()}
       </main>
     </>

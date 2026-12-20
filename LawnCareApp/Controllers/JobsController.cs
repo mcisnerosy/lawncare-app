@@ -11,16 +11,24 @@ namespace LawnCareApp.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Roles = Roles.Admin)]
 public class JobsController : ControllerBase
 {
     private readonly LawnCareDbContext _dbContext;
     private readonly JobSchedulingService _schedulingService;
+    private readonly BookingService _bookingService;
+    private readonly BusinessCalendar _calendar;
 
-    public JobsController(LawnCareDbContext dbContext, JobSchedulingService schedulingService)
+    public JobsController(
+        LawnCareDbContext dbContext,
+        JobSchedulingService schedulingService,
+        BookingService bookingService,
+        BusinessCalendar calendar)
     {
         _dbContext = dbContext;
         _schedulingService = schedulingService;
+        _bookingService = bookingService;
+        _calendar = calendar;
     }
 
     [HttpGet]
@@ -61,6 +69,7 @@ public class JobsController : ControllerBase
         {
             PropertyId = request.PropertyId,
             ScheduledDate = request.ScheduledDate.ToUtcMidnight(),
+            Period = request.Period,
             Status = request.Status,
             Recurrence = request.Recurrence,
             Notes = request.Notes,
@@ -84,11 +93,20 @@ public class JobsController : ControllerBase
         }
 
         job.ScheduledDate = request.ScheduledDate.ToUtcMidnight();
+        job.Period = request.Period;
         job.Status = request.Status;
+        _dbContext.Entry(job).Property(j => j.Status).OriginalValue = request.PreviousStatus;
         job.Recurrence = request.Recurrence;
         job.Notes = request.Notes;
 
-        await _dbContext.SaveChangesAsync();
+        try
+        {
+            await _dbContext.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict();
+        }
 
         return NoContent();
     }
@@ -119,10 +137,20 @@ public class JobsController : ControllerBase
             return NotFound();
         }
 
+        // Takes turns with a second click and with this client's own requests, so each
+        // one sees the dates the other just added.
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+        await _dbContext.Database.ExecuteSqlAsync(
+            $"""
+            SELECT 1 FROM "Clients"
+            WHERE "Id" = (SELECT "ClientId" FROM "Properties" WHERE "Id" = {job.PropertyId})
+            FOR UPDATE
+            """);
+
         // Any existing visit to the property blocks its date, including cancelled ones,
         // so generating again extends the series instead of duplicating it.
         var existingDates = await _dbContext.Jobs
-            .Where(j => j.PropertyId == job.PropertyId)
+            .Where(j => j.PropertyId == job.PropertyId && j.Status != JobStatus.Declined)
             .Select(j => j.ScheduledDate)
             .ToListAsync();
 
@@ -130,13 +158,14 @@ public class JobsController : ControllerBase
             job.ScheduledDate.ToDateOnly(),
             job.Recurrence,
             request.Count,
-            earliestDate: DateTime.UtcNow.ToDateOnly(),
+            earliestDate: _calendar.Today,
             takenDates: existingDates.Select(d => d.ToDateOnly()).ToHashSet());
 
         var newJobs = dates.Select(date => new Job
         {
             PropertyId = job.PropertyId,
             ScheduledDate = date.ToUtcMidnight(),
+            Period = job.Period,
             Status = JobStatus.Scheduled,
             Recurrence = RecurrencePattern.None,
             Notes = job.Notes,
@@ -145,12 +174,25 @@ public class JobsController : ControllerBase
 
         _dbContext.Jobs.AddRange(newJobs);
         await _dbContext.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return Ok(newJobs.Select(ToDto).ToList());
     }
 
+    [HttpPost("{id}/approve")]
+    public async Task<IActionResult> ApproveRequest(int id)
+    {
+        return await _bookingService.AnswerRequestAsync(id, JobStatus.Scheduled) ? NoContent() : Conflict();
+    }
+
+    [HttpPost("{id}/decline")]
+    public async Task<IActionResult> DeclineRequest(int id)
+    {
+        return await _bookingService.AnswerRequestAsync(id, JobStatus.Declined) ? NoContent() : Conflict();
+    }
+
     private static JobDto ToDto(Job job)
     {
-        return new JobDto(job.Id, job.PropertyId, job.ScheduledDate.ToDateOnly(), job.Status, job.Recurrence, job.Notes, job.CreatedAt);
+        return new JobDto(job.Id, job.PropertyId, job.ScheduledDate.ToDateOnly(), job.Period, job.Status, job.Recurrence, job.Notes, job.CreatedAt);
     }
 }

@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { generateOccurrences, jobsApi } from "../api/endpoints";
+import { ApiError } from "../api/client";
+import { answerRequest, generateOccurrences, jobsApi } from "../api/endpoints";
 import type { Job } from "../api/types";
 import { useAdmin } from "../data/adminData";
+import { useSingleAction } from "../data/useSingleAction";
 import { DeleteDialog } from "../forms/DeleteDialog";
 import { EntityForm } from "../forms/EntityForm";
 import { JobForm } from "../forms/JobForm";
@@ -13,27 +15,50 @@ import { RowAction } from "./RowAction";
 import { StatusText } from "./StatusText";
 
 // Jobs with every action available on them, shared by the jobs list and the property page.
-export function JobTable({ jobs }: { jobs: Job[] })
+export function JobTable({ jobs, caption }: { jobs: Job[]; caption?: string })
 {
   const { t } = useTranslation();
   const { data, refresh, announceError } = useAdmin();
   const [dialog, setDialog] = useState<{ kind: "edit" | "generate" | "delete"; job: Job }>();
 
+  const runOnce = useSingleAction();
   const closeDialog = () => setDialog(undefined);
 
   async function complete(job: Job)
   {
     try
     {
-      await jobsApi.update(job.id, { ...job, status: "Completed" });
+      await jobsApi.update(job.id, { ...job, previousStatus: job.status, status: "Completed" });
     }
-    catch
+    catch (error)
     {
+      if (error instanceof ApiError && error.status === 409)
+      {
+        await refresh(t("notice.jobChanged"));
+        return;
+      }
+
       announceError(t("errors.generic"));
       return;
     }
 
     await refresh(t("notice.completed"));
+  }
+
+  async function answer(job: Job, choice: "approve" | "decline")
+  {
+    try
+    {
+      await answerRequest(job.id, choice);
+    }
+    catch
+    {
+      // The client may have just cancelled, so the list is reloaded too.
+      await refresh(t("notice.answerFailed"));
+      return;
+    }
+
+    await refresh(t(choice === "approve" ? "notice.approved" : "notice.declined"));
   }
 
   function renderActions(job: Job)
@@ -43,8 +68,14 @@ export function JobTable({ jobs }: { jobs: Job[] })
 
     return (
       <div className="row-actions">
+        {job.status === "Requested" && (
+          <>
+            <RowAction label={t("actions.approve")} subject={subject} onClick={() => runOnce(() => answer(job, "approve"))} />
+            <RowAction label={t("actions.decline")} subject={subject} onClick={() => runOnce(() => answer(job, "decline"))} />
+          </>
+        )}
         {job.status === "Scheduled" && (
-          <RowAction label={t("actions.complete")} subject={subject} onClick={() => complete(job)} />
+          <RowAction label={t("actions.complete")} subject={subject} onClick={() => runOnce(() => complete(job))} />
         )}
         {isUnpaid && (
           <RowAction label={t("actions.registerPayment")} subject={subject} to={`/payments?new=1&job=${job.id}`} />
@@ -61,12 +92,12 @@ export function JobTable({ jobs }: { jobs: Job[] })
   return (
     <>
       <DataTable
-        caption={t("nav.jobs")}
+        caption={caption ?? t("nav.jobs")}
         emptyText={t("jobs.empty")}
         rows={jobs}
         rowKey={(job) => job.id}
         columns={[
-          { header: t("fields.date"), cell: (job) => formatDate(job.scheduledDate) },
+          { header: t("fields.date"), cell: (job) => `${formatDate(job.scheduledDate)}, ${t(`period.${job.period}`)}` },
           {
             header: t("fields.property"),
             cell: (job) => <>{data.propertyName(job.propertyId)}{job.notes && <span className="cell-note">{job.notes}</span>}</>,

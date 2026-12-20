@@ -28,6 +28,7 @@ public class PaymentsControllerTests
     public async Task CreatePayment_ReturnsCreated_WhenJobExists()
     {
         using var context = TestDatabase.Create();
+        context.Properties.Add(TestDatabase.CreateProperty());
         context.Jobs.Add(new Job { Id = 1, PropertyId = 1, ScheduledDate = DateTime.UtcNow });
         await context.SaveChangesAsync();
 

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { PaymentTable } from "../components/PaymentTable";
+import { PortalAccess } from "../components/PortalAccess";
 import { Tabs } from "../components/Tabs";
 import { useAdmin } from "../data/adminData";
 import { ClientForm } from "../forms/ClientForm";
@@ -52,6 +53,7 @@ export function ClientDetailPage()
             title: `${t("nav.payments")} (${formatNumber(payments.length)})`,
             content: <PaymentTable payments={payments} />,
           },
+          { title: t("invite.title"), content: <PortalAccess client={client} /> },
         ]}
       />
     </>

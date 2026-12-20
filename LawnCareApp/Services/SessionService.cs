@@ -1,8 +1,9 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Text;
 using LawnCareApp.Data;
+using LawnCareApp.Dtos;
+using LawnCareApp.Helpers;
 using LawnCareApp.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -20,16 +21,22 @@ public class SessionService
     private static readonly TimeSpan AccessTokenLifetime = TimeSpan.FromMinutes(15);
 
     private readonly LawnCareDbContext _dbContext;
+    private readonly UserManager<IdentityUser> _userManager;
     private readonly IConfiguration _configuration;
 
-    public SessionService(LawnCareDbContext dbContext, IConfiguration configuration)
+    public SessionService(
+        LawnCareDbContext dbContext,
+        UserManager<IdentityUser> userManager,
+        IConfiguration configuration)
     {
         _dbContext = dbContext;
+        _userManager = userManager;
         _configuration = configuration;
     }
 
-    public string CreateAccessToken(IdentityUser user)
+    public async Task<AccessTokenDto> CreateAccessTokenAsync(IdentityUser user)
     {
+        var role = (await _userManager.GetRolesAsync(user)).Single();
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
 
         var token = new JwtSecurityToken(
@@ -38,12 +45,13 @@ public class SessionService
             claims:
             [
                 new Claim(ClaimTypes.NameIdentifier, user.Id),
-                new Claim(ClaimTypes.Name, user.UserName!)
+                new Claim(ClaimTypes.Name, user.UserName!),
+                new Claim(ClaimTypes.Role, role)
             ],
             expires: DateTime.UtcNow.Add(AccessTokenLifetime),
             signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        return new AccessTokenDto(new JwtSecurityTokenHandler().WriteToken(token), role);
     }
 
     public async Task<string> CreateRefreshTokenAsync(IdentityUser user)
@@ -54,12 +62,12 @@ public class SessionService
 
         _dbContext.RefreshTokens.RemoveRange(expiredTokens);
 
-        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        var token = SecretToken.Create();
 
         _dbContext.RefreshTokens.Add(new RefreshToken
         {
             UserId = user.Id,
-            TokenHash = Hash(token),
+            TokenHash = SecretToken.Hash(token),
             ExpiresAt = DateTime.UtcNow.Add(RefreshTokenLifetime)
         });
 
@@ -70,7 +78,7 @@ public class SessionService
 
     public async Task<IdentityUser?> FindUserAsync(string refreshToken)
     {
-        var tokenHash = Hash(refreshToken);
+        var tokenHash = SecretToken.Hash(refreshToken);
 
         return await _dbContext.RefreshTokens
             .Where(t => t.TokenHash == tokenHash && t.ExpiresAt > DateTime.UtcNow)
@@ -80,7 +88,7 @@ public class SessionService
 
     public async Task EndSessionAsync(string refreshToken)
     {
-        var tokenHash = Hash(refreshToken);
+        var tokenHash = SecretToken.Hash(refreshToken);
         var tokens = await _dbContext.RefreshTokens.Where(t => t.TokenHash == tokenHash).ToListAsync();
 
         _dbContext.RefreshTokens.RemoveRange(tokens);
@@ -93,11 +101,5 @@ public class SessionService
 
         _dbContext.RefreshTokens.RemoveRange(tokens);
         await _dbContext.SaveChangesAsync();
-    }
-
-    // A fast hash is safe here because the token is 32 random bytes, not a guessable password.
-    private static string Hash(string token)
-    {
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
     }
 }

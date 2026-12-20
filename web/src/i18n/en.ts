@@ -2,8 +2,9 @@ import type { Translations } from "./es";
 
 // Typed against the Spanish file, so a missing translation fails the build.
 export const en: Translations = {
-  app: { adminPanel: "Admin panel", skipToContent: "Skip to content", loading: "Loading data" },
+  app: { skipToContent: "Skip to content", loading: "Loading data" },
   nav: {
+    availability: "Availability",
     main: "Main", dashboard: "Dashboard", clients: "Clients", properties: "Properties",
     jobs: "Jobs", payments: "Payments", new: "New", logout: "Sign out", password: "Password",
   },
@@ -18,6 +19,7 @@ export const en: Translations = {
   dashboard: {
     activeJobs: "Active jobs", overdue: "Overdue payments", nothingOverdue: "Nothing overdue.",
     thisWeek: "Jobs today and this week", nothingThisWeek: "Nothing scheduled this week.",
+    requests: "Requests to answer",
   },
   clients: {
     new: "New client", edit: "Client details", delete: "Delete client", back: "Back to clients",
@@ -43,13 +45,26 @@ export const en: Translations = {
     zipCode: "ZIP code", accessNotes: "Access notes", property: "Property", date: "Date",
     status: "Status", recurrence: "Recurrence", notes: "Notes", job: "Job", amount: "Amount",
     method: "Method", paidOn: "Payment date", actions: "Actions",
+    period: "Time of day",
     optional: "{{label}} (optional)", choose: "Choose an option",
   },
   actions: {
     save: "Save", cancel: "Cancel", delete: "Delete", edit: "Edit", view: "View",
     complete: "Complete", generate: "Generate", registerPayment: "Record payment", retry: "Try again",
+    approve: "Approve", decline: "Decline",
   },
-  status: { Scheduled: "Scheduled", Completed: "Completed", Cancelled: "Cancelled" },
+  status: {
+    Requested: "Requested", Scheduled: "Scheduled", Completed: "Completed", Cancelled: "Cancelled", Declined: "Declined",
+  },
+  period: { Morning: "morning", Afternoon: "afternoon", Evening: "evening" },
+  periodOption: {
+    Morning: "Morning (7 am to 12 pm)",
+    Afternoon: "Afternoon (12 pm to 5 pm)",
+    Evening: "Evening (5 pm to 9 pm)",
+  },
+  visitStatus: {
+    Requested: "Requested", Scheduled: "Scheduled", Completed: "Completed", Cancelled: "Cancelled", Declined: "Declined",
+  },
   recurrence: { None: "Does not repeat", Weekly: "Every week", Biweekly: "Every two weeks" },
   method: { Cash: "Cash", Venmo: "Venmo", Check: "Check", Zelle: "Zelle", DirectDeposit: "Direct deposit" },
   confirm: {
@@ -59,8 +74,53 @@ export const en: Translations = {
   notice: {
     saved: "Changes saved.", deleted: "Record deleted.", completed: "Job completed.",
     generated_one: "{{count}} visit created.", generated_other: "{{count}} visits created.",
+    approved: "Request approved.", declined: "Request declined.",
+    jobChanged: "This job changed in the meantime. Your changes were not saved.",
+    answerFailed: "Couldn't answer. The client may have cancelled it.",
+  },
+  portal: {
+    title: "Hello, {{name}}", visits: "My visits", request: "Request a visit", upcoming: "Upcoming visits",
+    nothingUpcoming: "You have no upcoming visits.", past: "Past visits", nothingPast: "No past visits yet.",
+    noProperties: "You don't have a property on file yet. Contact us to add it.",
+    requestHelp: "Choose an open time. We hold it for you until the visit is confirmed.",
+    noSlots: "There are no open times in the next 30 days.",
+    day: "Day", time: "Time for {{day}}", unavailable: "{{time}}, not available",
+    chooseFirst: "Choose a day and a time.", message: "Message", send: "Send request", sent: "Request sent.",
+    cancel: "Cancel request", cancelled: "Request cancelled.",
+    cancelFailed: "Couldn't cancel. It may have already been answered.", visitDate: "Visit date",
+  },
+  availability: {
+    help: "Choose a day to open or close its times. Clients can't request closed times, but you can still schedule jobs.",
+    allOpen: "Open all day", partlyClosed: "Partly closed",
+    bars: "Bars: morning, afternoon and evening. A filled bar is open.", closedFor: "closed {{periods}}",
+    open: "Open", closed: "Closed",
+    openIt: "Open", closeIt: "Close", openDay: "Open the whole day", closeDay: "Close the whole day",
+    jobs_one: "{{count}} job", jobs_other: "{{count}} jobs", conflicts: "Jobs at closed times",
+    conflictsHelp: "Closing a time doesn't cancel these jobs. Edit them if you want to change the date.",
+  },
+  calendar: { previous: "Previous month", next: "Next month" },
+  booking: {
+    PropertyNotFound: "That property wasn't found.", DateUnavailable: "That day or time isn't available.",
+    PropertyAlreadyBooked: "This property already has a visit that day.",
+    TooManyRequests: "You already have 3 open requests. Wait for an answer or cancel one.",
+    SlotFull: "That time just filled up. Choose another.",
+  },
+  invite: {
+    title: "Portal access", hasLogin: "This client already has portal access.",
+    noLogin: "This client doesn't have portal access yet.", create: "Create invitation link",
+    reset: "Create password reset link", link: "Link for the client",
+    help: "Send it only to this client. It works once and expires in 7 days. A new link replaces the old one.",
+    copy: "Copy link", created: "Link created.", copied: "Link copied.",
+    copyFailed: "Couldn't copy. Select the link and copy it.",
+  },
+  invitation: {
+    title: "Create your login", username: "Create a username",
+    newHelp: "Hello, {{name}}. Choose a username and password to see your visits.",
+    resetHelp: "Choose a new password. Your username is {{username}}.",
+    invalid: "This link isn't valid, has expired, or was already used. Ask for a new one.",
   },
   errors: {
+    username: "That username is taken or not valid. Use unaccented letters and numbers, no spaces.",
     required: "Fill in this field.", email: "Enter a valid email, for example ana@mail.com.",
     phone: "Enter a valid phone number, for example 574-555-0123.", state: "Use 2 letters, for example IN.",
     zipCode: "Use 5 digits, for example 46556.", amount: "Enter an amount between 0.01 and 100,000.",

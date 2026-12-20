@@ -6,13 +6,18 @@ interface RowActionProps {
   subject: string;
   to?: string;
   onClick?: () => void;
+  isBusy?: boolean;
 }
 
-export function RowAction({ label, subject, to, onClick }: RowActionProps)
+export function RowAction({ label, subject, to, onClick, isBusy = false }: RowActionProps)
 {
   const name = `${label}: ${subject}`;
 
   return to
     ? <Link className="text-button" to={to} aria-label={name}>{label}</Link>
-    : <button type="button" className="text-button" aria-label={name} onClick={onClick}>{label}</button>;
+    : (
+      <button type="button" className="text-button" aria-label={name} aria-disabled={isBusy} onClick={onClick}>
+        {label}
+      </button>
+    );
 }

@@ -25,7 +25,6 @@ export function LoginPage()
   return (
     <main className="login">
       <p className="login-wordmark">Cisneros Landscaping</p>
-      <p className="login-eyebrow">{t("app.adminPanel")}</p>
       <PageHeader title={t("login.title")} />
       {session === "expired" && <p role="status">{t("login.expired")}</p>}
 

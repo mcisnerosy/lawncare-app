@@ -873,4 +873,44 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 ---
 
+## 42. Phase 4: Client Portal
+
+**Two roles, locked by default.** Every account is an Admin or a Client, and the role travels inside the JWT. Each controller names the role it allows, and a route that forgets to is admin only. Accounts that existed before this phase became admins in the migration.
+
+**Clients only see their own data, enforced below the controllers.** `LawnCareDbContext` uses EF Core global query filters, which add a condition to every query. A new screen that forgets to check still can't leak another client's records. Tradeoff: the rule is invisible where queries are written, and raw SQL skips it. One query turns the filter off on purpose: counting how full a slot is has to include everyone's visits. It only returns counts, never details.
+
+**A request is a job with the status Requested, not a separate table.** The booking and the schedule entry are the same row, so they can't disagree. A request holds its spot until it is approved, declined, or cancelled. Approving changes the status only if it is still Requested, in a single statement, so an approval and a cancellation at the same moment can't both work.
+
+**Double bookings are prevented with row locks.** A slot is a date plus morning, afternoon or evening, and holds up to 10 visits (`Booking:SlotCapacity`). A unique constraint can enforce one booking per slot but not "at most 10", so each slot has a row that a booking locks with `SELECT ... FOR UPDATE` before counting. Others wait, then count again and see the new booking. Everything happens in one transaction, so a failure leaves nothing behind. Locks are always taken in the same order, client then slot, which prevents deadlocks. The admin can still overfill a slot on purpose.
+
+**Invitations instead of open sign-up.** The admin creates a link that works once and expires in 7 days, and the client picks their own password. The same link type resets a forgotten password. Only the token's hash is stored, and it sits after the `#` in the address, which browsers never send to a server. Tradeoff: the admin sends it by hand, because the app can't send email.
+
+**Booking rules picked as defaults:** up to 30 days ahead, starting tomorrow, one visit per property per day, and at most 3 open requests per client so nobody can hold the whole calendar. "Today" uses the business's time zone (`Booking:TimeZone`), because the server's UTC date is already tomorrow during a US evening.
+
+**Clients pick a day on a calendar, then a time.** It replaced one long list of every open time. The calendar is a small component of our own, so no library was added. Each open day is a radio button, which gives arrow key support for free. Full or closed times are shown as not available, and the API still makes the final decision.
+
+**The admin closes days or parts of days on an availability page.** Closing sets a column on the same slot row that bookings lock, so a request can't slip in while a time is being closed. A separate table of days off was considered, but it would have needed its own lock. Closing never cancels existing jobs: the page lists them so the admin decides.
+
+**Evenings were added as a third time of day, with no migration.** The period is stored as text, so a new enum value was enough. The cost is that the database itself doesn't limit which words are allowed, only the app does. Every time of day shares one limit of 10. It is only a safety cap: how much work to take on is the admin's call, made by approving requests and closing times.
+
+**The admin calendar uses color plus bars.** Color shows open, partly closed or closed. Three small bars show which part of the day is open, because color alone would leave out people who can't tell the colors apart (WCAG 1.4.1).
+
+**A third enum value opened a hole, found in review.** The JSON converter accepts combined names such as "Afternoon, Evening" and adds their numbers: 1 + 2 = 3, which isn't a period. With only two periods every sum was still valid. A client could have saved such a visit, and then every job list would have failed to load. A test reproduced it first, then `[EnumDataType]` on each request type fixed it. Lesson: adding an enum value can change what counts as valid input.
+
+**Generating visits twice at once no longer creates duplicates** (the gap left in Phase 2). It takes a lock first.
+
+**Reviewed before merging.** A security review and a screen review found no way to reach another client's data, but these were fixed:
+- An old edit form could undo a client's cancellation. Saving a job now sends the status the form started with, and the API refuses with a 409 if it changed. `Status` is an EF Core concurrency token, so this also holds for changes at the same moment.
+- Rolling the migration back would have left client logins in a version that treats every account as an admin. The rollback now removes them.
+- Two clicks could leave two working invitation links. A client can now have only one, enforced by a unique index.
+- Changing a password now cancels an unused reset link.
+- Generating visits now locks the client, like booking does, so the two can't fill the same day.
+- If open times failed to load, the request dialog had no way out on a phone.
+
+**Tests:** 86 in total. The new ones run against real PostgreSQL, because the in-memory database has no locks. One sends ten simultaneous requests for the last spot and expects exactly one winner. The slot lock, the client lock when booking, and the query filters were each removed once to confirm that a test fails without them. CI now runs a PostgreSQL service.
+
+**Known limits:** job notes are private to the admin, so clients don't see them. Clients can't request Sundays (`Booking:ClosedDays`), though the admin can still schedule them. Recurring visits are still generated on closed days, and the availability page lists them as a reminder.
+
+---
+
 *(more entries added as the project progresses)*

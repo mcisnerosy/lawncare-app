@@ -13,5 +13,22 @@ public record ChangePasswordDto(
 );
 
 public record AccessTokenDto(
-    string Token
+    string Token,
+    string Role
+);
+
+public record CheckInvitationDto(
+    [Required, MaxLength(128)] string Token
+);
+
+// Username is null until the client has chosen one.
+public record InvitationDto(
+    string FirstName,
+    string? Username
+);
+
+public record AcceptInvitationDto(
+    [Required, MaxLength(128)] string Token,
+    [Required, MinLength(12), MaxLength(128)] string Password,
+    [MaxLength(256)] string? Username = null
 );
