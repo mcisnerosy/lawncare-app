@@ -306,7 +306,7 @@ Every keyword and concept encountered while building this project, defined plain
 
 **Concurrency token**: A column EF Core checks when saving. If its value changed since it was read, the save is refused instead of overwriting someone else's change.
 
-**Unique constraint**: A database rule that forbids duplicates. Enough for one booking per slot, but it can't express "at most 4".
+**Unique constraint**: A database rule that forbids duplicates. Enough for one booking per slot, but it can't express "at most 10".
 
 **Deadlock**: Two transactions each waiting for a lock the other holds. Avoided by always taking locks in the same order.
 
