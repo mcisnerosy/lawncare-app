@@ -54,14 +54,14 @@ public class AuthTests
     }
 
     [Fact]
-    public async Task Register_NoLongerExists()
+    public async Task Register_IsNotOpenToStrangers()
     {
         using var factory = new ApiFactory();
 
         var response = await factory.CreateBrowser()
             .PostAsJsonAsync("/api/auth/register", new { username = "intruder", password = "long enough password" });
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]

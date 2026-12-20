@@ -13,6 +13,17 @@ jobs:
       run:
         working-directory: LawnCareApp
 
+    # The booking tests need real database locks.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Only exists inside this throwaway container.
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+
     steps:
       - uses: actions/checkout@v4
 
@@ -28,6 +39,8 @@ jobs:
 
       - name: Test
         run: dotnet test --no-build
+        env:
+          TEST_POSTGRES: Host=localhost;Username=postgres;Password=ci-only
 
   frontend:
     runs-on: ubuntu-latest

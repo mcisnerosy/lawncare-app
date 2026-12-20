@@ -35,13 +35,13 @@ public class ErrorResponseTests
 
     [Theory]
     // Missing date.
-    [InlineData("""{"propertyId":1,"status":"Scheduled","recurrence":"None"}""")]
+    [InlineData("""{"propertyId":1,"period":"Morning","status":"Scheduled","recurrence":"None"}""")]
     // Year typo.
-    [InlineData("""{"propertyId":1,"scheduledDate":"0206-01-05","status":"Scheduled","recurrence":"None"}""")]
+    [InlineData("""{"propertyId":1,"scheduledDate":"0206-01-05","period":"Morning","status":"Scheduled","recurrence":"None"}""")]
     // Status by number, including one that doesn't exist.
     [InlineData("""{"propertyId":1,"scheduledDate":"2026-12-24","status":99,"recurrence":"None"}""")]
     // Unknown property.
-    [InlineData("""{"propertyId":999,"scheduledDate":"2026-12-24","status":"Scheduled","recurrence":"None"}""")]
+    [InlineData("""{"propertyId":999,"scheduledDate":"2026-12-24","period":"Morning","status":"Scheduled","recurrence":"None"}""")]
     public async Task InvalidJobs_AreRejected(string json)
     {
         using var factory = new ApiFactory();

@@ -1,4 +1,5 @@
 using LawnCareApp.Data;
+using LawnCareApp.Models;
 using LawnCareApp.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -37,7 +38,18 @@ public static class AdminCommands
 
         if (user is null)
         {
-            result = await userManager.CreateAsync(new IdentityUser { UserName = username }, password);
+            var admin = new IdentityUser { UserName = username };
+            result = await userManager.CreateAsync(admin, password);
+
+            if (result.Succeeded)
+            {
+                result = await userManager.AddToRoleAsync(admin, Roles.Admin);
+            }
+        }
+        else if (!await userManager.IsInRoleAsync(user, Roles.Admin))
+        {
+            Console.Error.WriteLine($"{username} is a client's login. Send that client a new link instead.");
+            return 1;
         }
         else
         {

@@ -9,7 +9,7 @@ namespace LawnCareApp.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Roles = Roles.Admin)]
 public class PropertiesController : ControllerBase
 {
     private readonly LawnCareDbContext _dbContext;

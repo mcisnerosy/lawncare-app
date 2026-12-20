@@ -1,6 +1,7 @@
 using LawnCareApp.Dtos;
 using LawnCareApp.Models;
 using LawnCareApp.Data;
+using LawnCareApp.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +10,7 @@ namespace LawnCareApp.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Roles = Roles.Admin)]
 public class ClientsController : ControllerBase
 {
     private readonly LawnCareDbContext _dbContext;
@@ -91,13 +92,33 @@ public class ClientsController : ControllerBase
         }
 
         _dbContext.Clients.Remove(client);
+
+        // A removed client must not be able to keep signing in.
+        if (await _dbContext.Users.FindAsync(client.UserId) is { } login)
+        {
+            _dbContext.Users.Remove(login);
+        }
+
         await _dbContext.SaveChangesAsync();
 
         return NoContent();
     }
 
+    [HttpPost("{id}/invitation")]
+    public async Task<ActionResult<InvitationTokenDto>> CreateInvitation(
+        int id,
+        [FromServices] InvitationService invitationService)
+    {
+        if (!await _dbContext.Clients.AnyAsync(c => c.Id == id))
+        {
+            return NotFound();
+        }
+
+        return new InvitationTokenDto(await invitationService.CreateAsync(id));
+    }
+
     private static ClientDto ToDto(Client client)
     {
-        return new ClientDto(client.Id, client.FirstName, client.LastName, client.PhoneNumber, client.Email, client.CreatedAt);
+        return new ClientDto(client.Id, client.FirstName, client.LastName, client.PhoneNumber, client.Email, client.UserId != null, client.CreatedAt);
     }
 }

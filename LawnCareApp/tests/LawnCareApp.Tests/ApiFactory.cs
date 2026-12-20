@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using LawnCareApp.Data;
 using LawnCareApp.Dtos;
+using LawnCareApp.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -13,8 +14,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace LawnCareApp.Tests;
 
-// Runs the whole app in memory, middleware included, with a throwaway database.
-public class ApiFactory : WebApplicationFactory<Program>
+// Runs the whole app in memory, middleware included. Uses a throwaway in-memory
+// database, unless a test needs the real locks that only PostgreSQL has.
+public class ApiFactory(string? postgresConnection = null) : WebApplicationFactory<Program>
 {
     public const string Username = "admin";
     public const string Password = "correct horse battery";
@@ -25,9 +27,17 @@ public class ApiFactory : WebApplicationFactory<Program>
     {
         // Not Development, so real user-secrets are never loaded.
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:DefaultConnection", "unused");
+        builder.UseSetting("ConnectionStrings:DefaultConnection", postgresConnection ?? "unused");
         builder.UseSetting("Jwt:Key", "test-signing-key-thats-long-enough-for-hmacsha256");
         builder.UseSetting("Encryption:Key", TestDatabase.EncryptionKey);
+
+        // One spot per slot makes every booking a race.
+        builder.UseSetting("Booking:SlotCapacity", "1");
+
+        if (postgresConnection is not null)
+        {
+            return;
+        }
 
         builder.ConfigureTestServices(services =>
         {
@@ -46,9 +56,13 @@ public class ApiFactory : WebApplicationFactory<Program>
     public async Task AddAdminAsync()
     {
         using var scope = Services.CreateScope();
+        // Creates the roles in the in-memory database. PostgreSQL has them from the migrations.
+        await scope.ServiceProvider.GetRequiredService<LawnCareDbContext>().Database.EnsureCreatedAsync();
+
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
-        var result = await userManager.CreateAsync(new IdentityUser { UserName = Username }, Password);
-        Assert.True(result.Succeeded);
+        var admin = new IdentityUser { UserName = Username };
+        Assert.True((await userManager.CreateAsync(admin, Password)).Succeeded);
+        Assert.True((await userManager.AddToRoleAsync(admin, Roles.Admin)).Succeeded);
     }
 
     public static Task<HttpResponseMessage> LoginAsync(HttpClient client, string password = Password)

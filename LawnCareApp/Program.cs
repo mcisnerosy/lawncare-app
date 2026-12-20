@@ -3,8 +3,10 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using LawnCareApp.Data;
 using LawnCareApp.Helpers;
+using LawnCareApp.Models;
 using LawnCareApp.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -39,8 +41,13 @@ builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(new FieldEncryptor(encryptionKey));
 builder.Services.AddDbContext<LawnCareDbContext>(options => options.UseNpgsql(connectionString));
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<CurrentUser>();
+builder.Services.AddSingleton<BusinessCalendar>();
 builder.Services.AddSingleton<JobSchedulingService>();
 builder.Services.AddScoped<SessionService>();
+builder.Services.AddScoped<BookingService>();
+builder.Services.AddScoped<InvitationService>();
 
 builder.Services.AddCors(options =>
 {
@@ -96,6 +103,10 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+// A route that forgets to say who may use it is closed to everyone except admins.
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireRole(Roles.Admin).Build());
+
 var app = builder.Build();
 
 // "dotnet run -- <command>" runs a maintenance task instead of starting the website.
@@ -109,7 +120,7 @@ app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 }
 
 app.UseHttpsRedirection();

@@ -1,0 +1,151 @@
+using LawnCareApp.Data;
+using LawnCareApp.Dtos;
+using LawnCareApp.Helpers;
+using LawnCareApp.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace LawnCareApp.Services;
+
+public enum BookingProblem
+{
+    PropertyNotFound,
+    DateUnavailable,
+    PropertyAlreadyBooked,
+    TooManyRequests,
+    SlotFull
+}
+
+public class BookingService
+{
+    private const int BookingWindowDays = 30;
+
+    // Stops one client from holding the whole schedule with unanswered requests.
+    private const int MaxOpenRequests = 3;
+
+    private static readonly JobStatus[] StatusesHoldingASpot =
+        [JobStatus.Requested, JobStatus.Scheduled, JobStatus.Completed];
+
+    private readonly LawnCareDbContext _dbContext;
+    private readonly BusinessCalendar _calendar;
+    private readonly int _slotCapacity;
+
+    public BookingService(LawnCareDbContext dbContext, BusinessCalendar calendar, IConfiguration configuration)
+    {
+        _dbContext = dbContext;
+        _calendar = calendar;
+        _slotCapacity = configuration.GetValue<int>("Booking:SlotCapacity");
+    }
+
+    public async Task<List<SlotDto>> GetOpenSlotsAsync()
+    {
+        var firstDay = _calendar.Today.AddDays(1);
+        var lastDay = _calendar.Today.AddDays(BookingWindowDays);
+
+        var taken = await JobsHoldingASpot(firstDay, lastDay)
+            .Select(j => new { j.ScheduledDate, j.Period })
+            .ToListAsync();
+
+        var countBySlot = taken.CountBy(j => new SlotDto(j.ScheduledDate.ToDateOnly(), j.Period)).ToDictionary();
+
+        return Enumerable.Range(0, BookingWindowDays)
+            .SelectMany(day => Enum.GetValues<VisitPeriod>().Select(period => new SlotDto(firstDay.AddDays(day), period)))
+            .Where(slot => countBySlot.GetValueOrDefault(slot) < _slotCapacity)
+            .ToList();
+    }
+
+    public async Task<(Job? Job, BookingProblem? Problem)> RequestVisitAsync(RequestVisitDto request)
+    {
+        if (request.Date <= _calendar.Today || request.Date > _calendar.Today.AddDays(BookingWindowDays))
+        {
+            return (null, BookingProblem.DateUnavailable);
+        }
+
+        // Clients only see their own properties, so anyone else's counts as not found.
+        var property = await _dbContext.Properties.SingleOrDefaultAsync(p => p.Id == request.PropertyId);
+
+        if (property is null)
+        {
+            return (null, BookingProblem.PropertyNotFound);
+        }
+
+        // Leaving early without committing undoes everything, including the locks.
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+        // Always client first, then slot. Taking locks in one order prevents deadlocks.
+        await _dbContext.Database.ExecuteSqlAsync(
+            $"""SELECT 1 FROM "Clients" WHERE "Id" = {property.ClientId} FOR UPDATE""");
+
+        var openRequests = await _dbContext.Jobs.CountAsync(j =>
+            j.Property!.ClientId == property.ClientId && j.Status == JobStatus.Requested);
+
+        if (openRequests >= MaxOpenRequests)
+        {
+            return (null, BookingProblem.TooManyRequests);
+        }
+
+        if (await JobsHoldingASpot(request.Date, request.Date).AnyAsync(j => j.PropertyId == property.Id))
+        {
+            return (null, BookingProblem.PropertyAlreadyBooked);
+        }
+
+        await LockSlotAsync(request.Date, request.Period);
+
+        // Counted after the lock, so a booking that finished a moment ago is included.
+        var spotsTaken = await JobsHoldingASpot(request.Date, request.Date).CountAsync(j => j.Period == request.Period);
+
+        if (spotsTaken >= _slotCapacity)
+        {
+            return (null, BookingProblem.SlotFull);
+        }
+
+        var job = new Job
+        {
+            PropertyId = property.Id,
+            ScheduledDate = request.Date.ToUtcMidnight(),
+            Period = request.Period,
+            Status = JobStatus.Requested,
+            Notes = request.Notes
+        };
+
+        _dbContext.Jobs.Add(job);
+        await _dbContext.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return (job, null);
+    }
+
+    // Answers a request only if it is still open. Checking and changing in one statement
+    // means an approval and a cancellation at the same moment can't both succeed.
+    public async Task<bool> AnswerRequestAsync(int jobId, JobStatus answer)
+    {
+        var changed = await _dbContext.Jobs
+            .Where(j => j.Id == jobId && j.Status == JobStatus.Requested)
+            .ExecuteUpdateAsync(update => update.SetProperty(j => j.Status, answer));
+
+        return changed == 1;
+    }
+
+    // Everyone else asking for this slot waits here until the transaction ends.
+    private async Task LockSlotAsync(DateOnly date, VisitPeriod period)
+    {
+        var periodName = period.ToString();
+
+        await _dbContext.Database.ExecuteSqlAsync(
+            $"""INSERT INTO "ScheduleSlots" ("Date", "Period") VALUES ({date}, {periodName}) ON CONFLICT DO NOTHING""");
+
+        await _dbContext.Database.ExecuteSqlAsync(
+            $"""SELECT 1 FROM "ScheduleSlots" WHERE "Date" = {date} AND "Period" = {periodName} FOR UPDATE""");
+    }
+
+    // Skips the per-client filter on purpose: other clients' visits fill slots too.
+    // Only use it for counting, never to return another client's details.
+    private IQueryable<Job> JobsHoldingASpot(DateOnly firstDay, DateOnly lastDay)
+    {
+        var start = firstDay.ToUtcMidnight();
+        var end = lastDay.AddDays(1).ToUtcMidnight();
+
+        return _dbContext.Jobs
+            .IgnoreQueryFilters()
+            .Where(j => j.ScheduledDate >= start && j.ScheduledDate < end && StatusesHoldingASpot.Contains(j.Status));
+    }
+}

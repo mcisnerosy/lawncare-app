@@ -8,7 +8,13 @@ public record ClientDto(
     string LastName,
     string PhoneNumber,
     string? Email,
+    bool HasLogin,
     DateTime CreatedAt
+);
+
+// Returned once. The database keeps only its hash.
+public record InvitationTokenDto(
+    string Token
 );
 
 public record CreateClientDto(

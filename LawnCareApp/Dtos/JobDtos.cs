@@ -7,6 +7,7 @@ public record JobDto(
     int Id,
     int PropertyId,
     DateOnly ScheduledDate,
+    VisitPeriod Period,
     JobStatus Status,
     RecurrencePattern Recurrence,
     string? Notes,
@@ -16,6 +17,7 @@ public record JobDto(
 public record CreateJobDto(
     int PropertyId,
     [ReasonableDate] DateOnly ScheduledDate,
+    VisitPeriod Period,
     JobStatus Status,
     RecurrencePattern Recurrence,
     [MaxLength(1000)] string? Notes = null
@@ -23,6 +25,7 @@ public record CreateJobDto(
 
 public record UpdateJobDto(
     [ReasonableDate] DateOnly ScheduledDate,
+    VisitPeriod Period,
     JobStatus Status,
     RecurrencePattern Recurrence,
     [MaxLength(1000)] string? Notes = null
