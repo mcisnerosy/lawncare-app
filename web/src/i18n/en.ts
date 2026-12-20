@@ -57,7 +57,11 @@ export const en: Translations = {
     Requested: "Requested", Scheduled: "Scheduled", Completed: "Completed", Cancelled: "Cancelled", Declined: "Declined",
   },
   period: { Morning: "morning", Afternoon: "afternoon", Evening: "evening" },
-  periodOption: { Morning: "Morning", Afternoon: "Afternoon", Evening: "Evening, after 5" },
+  periodOption: {
+    Morning: "Morning (7 am to 12 pm)",
+    Afternoon: "Afternoon (12 pm to 5 pm)",
+    Evening: "Evening (5 pm to 9 pm)",
+  },
   visitStatus: {
     Requested: "Requested", Scheduled: "Scheduled", Completed: "Completed", Cancelled: "Cancelled", Declined: "Declined",
   },
@@ -80,7 +84,7 @@ export const en: Translations = {
     noProperties: "You don't have a property on file yet. Contact us to add it.",
     requestHelp: "Choose an open time. We hold it for you until the visit is confirmed.",
     noSlots: "There are no open times in the next 30 days.",
-    day: "Day", time: "Time for {{day}}", unavailable: "{{time}} (not available)",
+    day: "Day", time: "Time for {{day}}", unavailable: "{{time}}, not available",
     chooseFirst: "Choose a day and a time.", message: "Message", send: "Send request", sent: "Request sent.",
     cancel: "Cancel request", cancelled: "Request cancelled.",
     cancelFailed: "Couldn't cancel. It may have already been answered.", visitDate: "Visit date",

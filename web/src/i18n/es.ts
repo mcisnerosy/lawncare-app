@@ -54,7 +54,11 @@ export const es = {
     Requested: "Solicitado", Scheduled: "Programado", Completed: "Completado", Cancelled: "Cancelado", Declined: "Rechazado",
   },
   period: { Morning: "por la mañana", Afternoon: "por la tarde", Evening: "por la noche" },
-  periodOption: { Morning: "Por la mañana", Afternoon: "Por la tarde", Evening: "Por la noche, después de las 5" },
+  periodOption: {
+    Morning: "Mañana (7 am a 12 pm)",
+    Afternoon: "Tarde (12 pm a 5 pm)",
+    Evening: "Noche (5 pm a 9 pm)",
+  },
   visitStatus: {
     Requested: "Solicitada", Scheduled: "Programada", Completed: "Completada", Cancelled: "Cancelada", Declined: "Rechazada",
   },
@@ -77,7 +81,7 @@ export const es = {
     noProperties: "Todavía no tienes una propiedad registrada. Comunícate con nosotros para agregarla.",
     requestHelp: "Elige un horario libre. Te lo reservamos hasta confirmar la visita.",
     noSlots: "No hay horarios libres en los próximos 30 días.",
-    day: "Día", time: "Horario para el {{day}}", unavailable: "{{time}} (no disponible)",
+    day: "Día", time: "Horario para el {{day}}", unavailable: "{{time}}, no disponible",
     chooseFirst: "Elige un día y un horario.", message: "Mensaje", send: "Enviar solicitud", sent: "Solicitud enviada.",
     cancel: "Cancelar solicitud", cancelled: "Solicitud cancelada.",
     cancelFailed: "No se pudo cancelar. Es posible que ya la hayan respondido.", visitDate: "Fecha de visita",
