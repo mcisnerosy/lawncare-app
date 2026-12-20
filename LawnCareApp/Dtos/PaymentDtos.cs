@@ -13,14 +13,14 @@ public record PaymentDto(
 );
 
 public record CreatePaymentDto(
-    [Required] int JobId,
-    [Required, Range(0.01, 100000)] decimal Amount,
-    [Required] PaymentMethod Method,
-    [Required] DateOnly PaidOn
+    int JobId,
+    [Range(0.01, 100000)] decimal Amount,
+    PaymentMethod Method,
+    [ReasonableDate] DateOnly PaidOn
 );
 
 public record UpdatePaymentDto(
-    [Required, Range(0.01, 100000)] decimal Amount,
-    [Required] PaymentMethod Method,
-    [Required] DateOnly PaidOn
+    [Range(0.01, 100000)] decimal Amount,
+    PaymentMethod Method,
+    [ReasonableDate] DateOnly PaidOn
 );

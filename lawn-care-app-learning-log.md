@@ -849,4 +849,28 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 ---
 
+## 41. Phase 3: Security and Sensitive Data
+
+**Sessions are now two tokens.** The access token (JWT) lasts 15 minutes instead of 8 hours and stays in memory. A refresh token lasts 30 days in a cookie that scripts can't read (`HttpOnly`), other sites can't send (`SameSite=Strict`), and only `/api/auth` receives. Refreshing the page trades the cookie for a new access token, so it no longer signs you out (fixes the gap from entry 40). The server stores only a hash of each refresh token, and deleting the row ends that session. Tradeoff: the server now keeps some session state, which plain JWTs avoid. That state is exactly what makes a login cancellable. A removed session can still work for up to 15 minutes.
+
+**Refresh tokens are not rotated.** Issuing a new one on every use would help detect theft, but two open tabs refreshing together would sign each other out. The `HttpOnly` cookie and server-side cancelling were judged enough for this app.
+
+**Registration is gone from the API.** Accounts are created with `set-admin-password` on the server's command line, which also resets a forgotten password. Tradeoff: it needs access to the server.
+
+**Login is limited to five tries a minute per address.** Account lockout was left out on purpose: it would let a stranger lock the only admin out. Once the app runs behind a proxy (Phase 5), the real client address has to be forwarded, or everyone will share one limit.
+
+**Password rules:** at least 12 characters, with no forced symbols. Length does more for strength, and phrases are easier to remember.
+
+**Encryption at rest:** client phone numbers, emails, and property access notes are encrypted with AES-256-GCM before they reach the database. An EF Core value converter does it, so no other code changed. Each value gets its own random nonce, and tampered data is rejected. Tradeoffs: those columns can't be searched or sorted in SQL, and losing the key means losing the data. It protects a stolen database or backup, not a hacked server, since the server holds the key. Names and street addresses are not encrypted.
+
+**Secrets left `appsettings.json`** for user-secrets in development and environment variables elsewhere. The file holds no secrets now, so it is committed again. User-secrets are not encrypted, they are simply kept outside the repository.
+
+**One error shape:** every error is ProblemDetails, including 401, 404, 429, and unexpected exceptions, which never expose internal details.
+
+**Validation:** missing required fields, impossible dates, unknown or numeric enum values, and overly long text are rejected with a 400.
+
+**Tests:** 57 in total. The new ones start the whole app in memory with `WebApplicationFactory`, so they cover cookies, rate limits, and error shapes that calling a controller directly skips. They replaced the mocked auth tests, and Moq was removed. Added `Microsoft.AspNetCore.Mvc.Testing` (MIT).
+
+---
+
 *(more entries added as the project progresses)*

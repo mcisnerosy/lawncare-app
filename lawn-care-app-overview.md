@@ -43,7 +43,7 @@ Not just touched, actually understood well enough to defend:
 
 **Phase 2 — Scheduling Logic and Admin UI (complete).** Real recurring-job scheduling logic (the first genuine business logic this project has needed), a basic admin frontend, unit tests on the scheduling logic, and i18n wired in with Spanish as the default.
 
-**Phase 3 — Security and Sensitive Data Handling.** Input validation and sanitization hardening, rate limiting, real secrets management (moving the JWT signing key and connection strings out of plaintext config), and encryption at rest for sensitive fields.
+**Phase 3 — Security and Sensitive Data Handling (complete).** Input validation and sanitization hardening, rate limiting, real secrets management (moving the JWT signing key and connection strings out of plaintext config), and encryption at rest for sensitive fields.
 
 **Phase 4 — Client-Facing Portal (a hard requirement, not a stretch goal).** Separate client accounts, data access properly scoped so clients only see their own information, an appointment request flow with real conflict checking, and correct concurrency handling at the database level. This phase carries the most important "this person actually understands backend engineering" signal in the whole project.
 

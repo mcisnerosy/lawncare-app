@@ -50,7 +50,8 @@ public class PaymentsController : ControllerBase
 
         if (!jobExists)
         {
-            return BadRequest($"No job exists with Id {request.JobId}.");
+            ModelState.AddModelError(nameof(request.JobId), $"No job exists with Id {request.JobId}.");
+            return ValidationProblem();
         }
 
         var payment = new Payment

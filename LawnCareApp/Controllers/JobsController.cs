@@ -53,7 +53,8 @@ public class JobsController : ControllerBase
 
         if (!propertyExists)
         {
-            return BadRequest($"No property exists with Id {request.PropertyId}.");
+            ModelState.AddModelError(nameof(request.PropertyId), $"No property exists with Id {request.PropertyId}.");
+            return ValidationProblem();
         }
 
         var job = new Job

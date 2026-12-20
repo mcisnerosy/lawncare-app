@@ -14,18 +14,18 @@ public record JobDto(
 );
 
 public record CreateJobDto(
-    [Required] int PropertyId,
-    [Required] DateOnly ScheduledDate,
+    int PropertyId,
+    [ReasonableDate] DateOnly ScheduledDate,
     JobStatus Status,
     RecurrencePattern Recurrence,
-    string? Notes
+    [MaxLength(1000)] string? Notes = null
 );
 
 public record UpdateJobDto(
-    [Required] DateOnly ScheduledDate,
+    [ReasonableDate] DateOnly ScheduledDate,
     JobStatus Status,
     RecurrencePattern Recurrence,
-    string? Notes
+    [MaxLength(1000)] string? Notes = null
 );
 
 public record GenerateOccurrencesDto(

@@ -62,6 +62,7 @@ export interface AdminContext {
   data: AdminData;
   // Reloads the shared data after a change and announces the result.
   refresh: (message: string) => Promise<void>;
+  announce: (message: string) => void;
   announceError: (message: string) => void;
 }
 

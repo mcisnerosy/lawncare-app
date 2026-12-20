@@ -252,4 +252,36 @@ Every keyword and concept encountered while building this project, defined plain
 
 ---
 
+# Phase 3: Security and Sensitive Data
+
+**Access token and refresh token**: The access token is short-lived and sent with every API call. The refresh token is long-lived and used only to get new access tokens. Splitting them limits the damage if an access token leaks and makes a login cancellable.
+
+**HttpOnly, Secure, SameSite**: Cookie settings. `HttpOnly` hides the cookie from scripts, `Secure` sends it only over HTTPS, and `SameSite=Strict` stops other sites from triggering requests that include it.
+
+**CSRF (Cross-Site Request Forgery)**: An attack where another site makes your browser send a request using your cookies. `SameSite=Strict` blocks it here, and data requests need the JWT, which no other site has.
+
+**Rate limiting**: Capping how many requests someone can make in a period. Used on login to slow down password guessing. The API answers with status 429.
+
+**Account lockout**: Blocking an account after several failed logins. Not used here, because anyone could lock the owner out on purpose.
+
+**Encryption at rest and in transit**: At rest protects stored data, such as a stolen backup. In transit protects data moving over the network, which is what HTTPS does.
+
+**AES-256-GCM**: A standard encryption method that uses one secret key and also detects if the encrypted data was changed.
+
+**Nonce**: A random value used once per encryption, so the same text never produces the same result twice.
+
+**Hashing compared with encryption**: A hash can't be reversed, encryption can with the key. Passwords and refresh tokens are hashed because they only need comparing. Phone numbers are encrypted because they need to be read again.
+
+**Value converter**: An EF Core feature that transforms a value on its way into and out of the database. Used for encryption here.
+
+**User-secrets**: A .NET development tool that keeps settings outside the project folder so they can't be committed by accident.
+
+**ProblemDetails**: The standard JSON format for API errors (RFC 9457), with fields like `title`, `status`, and `errors`.
+
+**PII (Personally Identifiable Information)**: Data that identifies a person, such as a name, phone number, or address.
+
+**`WebApplicationFactory`**: A .NET testing tool that runs the whole app in memory, so tests send real HTTP requests through every layer.
+
+---
+
 *(more entries added as the project progresses)*

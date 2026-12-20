@@ -36,7 +36,7 @@ export function PropertyForm({ property, defaultClientId, close }: PropertyFormP
         },
         {
           name: "accessNotes", label: t("fields.accessNotes"), type: "textarea",
-          defaultValue: property?.accessNotes, isOptional: true,
+          defaultValue: property?.accessNotes, isOptional: true, maxLength: 1000,
         },
       ]}
       submitLabel={t("actions.save")}

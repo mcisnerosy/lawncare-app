@@ -9,32 +9,25 @@ namespace LawnCareApp.Tests;
 
 public class PaymentsControllerTests
 {
-    private static LawnCareDbContext CreateContext()
-    {
-        var options = new DbContextOptionsBuilder<LawnCareDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .Options;
-
-        return new LawnCareDbContext(options);
-    }
-
     [Fact]
-    public async Task CreatePayment_ReturnsBadRequest_WhenJobDoesNotExist()
+    public async Task CreatePayment_NamesTheInvalidField_WhenJobDoesNotExist()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         var controller = new PaymentsController(context);
 
         var request = new CreatePaymentDto(999, 50.00m, PaymentMethod.Cash, new DateOnly(2026, 8, 1));
 
         var result = await controller.CreatePayment(request);
 
-        Assert.IsType<BadRequestObjectResult>(result.Result);
+        var error = Assert.IsType<ObjectResult>(result.Result, exactMatch: false);
+        var problem = Assert.IsType<ValidationProblemDetails>(error.Value);
+        Assert.Contains("JobId", problem.Errors.Keys);
     }
 
     [Fact]
     public async Task CreatePayment_ReturnsCreated_WhenJobExists()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         context.Jobs.Add(new Job { Id = 1, PropertyId = 1, ScheduledDate = DateTime.UtcNow });
         await context.SaveChangesAsync();
 
@@ -52,7 +45,7 @@ public class PaymentsControllerTests
     [Fact]
     public async Task GetPayment_ReturnsNotFound_WhenMissing()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         var controller = new PaymentsController(context);
 
         var result = await controller.GetPayment(999);
@@ -63,7 +56,7 @@ public class PaymentsControllerTests
     [Fact]
     public async Task DeletePayment_RemovesPayment_WhenExists()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         context.Jobs.Add(new Job { Id = 1, PropertyId = 1, ScheduledDate = DateTime.UtcNow });
         context.Payments.Add(new Payment { Id = 1, JobId = 1, Amount = 40m, Method = PaymentMethod.Cash, PaidOn = DateTime.UtcNow });
         await context.SaveChangesAsync();
@@ -79,7 +72,7 @@ public class PaymentsControllerTests
     [Fact]
     public async Task DeletePayment_ReturnsNotFound_WhenMissing()
     {
-        using var context = CreateContext();
+        using var context = TestDatabase.Create();
         var controller = new PaymentsController(context);
 
         var result = await controller.DeletePayment(999);

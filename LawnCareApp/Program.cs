@@ -1,40 +1,80 @@
+using System.Text;
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using LawnCareApp.Data;
+using LawnCareApp.Helpers;
+using LawnCareApp.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
-using LawnCareApp.Data;
-using LawnCareApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Secrets come from user-secrets in development and environment variables elsewhere.
+// Stopping here beats failing later with a confusing error.
+string GetRequiredSetting(string name)
+{
+    return builder.Configuration[name]
+        ?? throw new InvalidOperationException($"Missing setting '{name}'. See README.md for setup.");
+}
+
+var connectionString = GetRequiredSetting("ConnectionStrings:DefaultConnection");
+var jwtKey = GetRequiredSetting("Jwt:Key");
+var encryptionKey = GetRequiredSetting("Encryption:Key");
+
 builder.Services.AddOpenApi();
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
-        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
+    {
+        // Enums travel by name only, a bare number would bypass the list of valid names.
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+        // A missing date or id is an error instead of silently becoming year 1 or zero.
+        options.JsonSerializerOptions.RespectRequiredConstructorParameters = true;
+    });
 
-builder.Services.AddDbContext<LawnCareDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Every error, including exceptions and empty 401 or 404 responses, uses the ProblemDetails shape.
+builder.Services.AddProblemDetails();
+
+builder.Services.AddSingleton(new FieldEncryptor(encryptionKey));
+builder.Services.AddDbContext<LawnCareDbContext>(options => options.UseNpgsql(connectionString));
 
 builder.Services.AddSingleton<JobSchedulingService>();
+builder.Services.AddScoped<SessionService>();
 
-const string DevClientPolicy = "DevClient";
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(DevClientPolicy, policy =>
+    options.AddDefaultPolicy(policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+        policy.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
               .AllowAnyHeader()
-              .AllowAnyMethod();
+              .AllowAnyMethod()
+              // Lets the browser send the refresh token cookie.
+              .AllowCredentials();
     });
 });
 
-builder.Services.AddIdentity<IdentityUser, IdentityRole>()
+// Slows down password guessing: five tries a minute for each address.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("password", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
+});
+
+builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+    {
+        // Length protects better than forced symbols, and is easier to remember.
+        options.Password.RequiredLength = 12;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+    })
     .AddEntityFrameworkStores<LawnCareDbContext>()
     .AddDefaultTokenProviders();
 
-var jwtKey = builder.Configuration["Jwt:Key"]!;
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -50,13 +90,23 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuerSigningKey = true,
         ValidIssuer = builder.Configuration["Jwt:Issuer"],
         ValidAudience = builder.Configuration["Jwt:Audience"],
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+        // The default of five extra minutes is too generous for a 15 minute token.
+        ClockSkew = TimeSpan.FromSeconds(30)
     };
 });
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// "dotnet run -- <command>" runs a maintenance task instead of starting the website.
+if (args.Length > 0 && !args[0].StartsWith('-'))
+{
+    return await AdminCommands.RunAsync(app.Services, args);
+}
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -64,7 +114,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseCors(DevClientPolicy);
+app.UseCors();
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -72,3 +123,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+return 0;
+
+// Lets the test project start the whole app.
+public partial class Program;

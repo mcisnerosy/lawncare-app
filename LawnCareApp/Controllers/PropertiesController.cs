@@ -49,7 +49,8 @@ public class PropertiesController : ControllerBase
 
         if (!clientExists)
         {
-            return BadRequest($"No client exists with Id {request.ClientId}.");
+            ModelState.AddModelError(nameof(request.ClientId), $"No client exists with Id {request.ClientId}.");
+            return ValidationProblem();
         }
 
         var property = new Property

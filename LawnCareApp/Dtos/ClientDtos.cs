@@ -14,13 +14,13 @@ public record ClientDto(
 public record CreateClientDto(
     [Required, MaxLength(50)] string FirstName,
     [Required, MaxLength(50)] string LastName,
-    [Required, Phone] string PhoneNumber,
-    [EmailAddress] string? Email
+    [Required, Phone, MaxLength(20)] string PhoneNumber,
+    [EmailAddress, MaxLength(254)] string? Email = null
 );
 
 public record UpdateClientDto(
     [Required, MaxLength(50)] string FirstName,
     [Required, MaxLength(50)] string LastName,
-    [Required, Phone] string PhoneNumber,
-    [EmailAddress] string? Email
+    [Required, Phone, MaxLength(20)] string PhoneNumber,
+    [EmailAddress, MaxLength(254)] string? Email = null
 );
