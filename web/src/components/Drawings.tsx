@@ -1,6 +1,28 @@
+import type { CSSProperties, ReactNode } from "react";
 import "./Drawings.css";
 
 // Pictures drawn for this site. They are decoration, so screen readers skip them.
+
+const swirlingBlades = Array.from({ length: 24 }, (_, index) => index);
+
+// Blades of grass that circle whatever is inside, passing in front of it and behind it.
+export function GrassSwirl({ children }: { children: ReactNode })
+{
+  return (
+    <div className="grass-swirl">
+      {children}
+      {swirlingBlades.map((index) => (
+        <div key={index} className="swirl-across" style={{ "--start": `${index * 70}ms` } as CSSProperties} aria-hidden="true">
+          <div className="swirl-down">
+            <svg viewBox="0 0 40 12">
+              <path d="M0 8C12 0 26 0 40 5 27 5 14 8 3 12z"/>
+            </svg>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function MowingScene()
 {

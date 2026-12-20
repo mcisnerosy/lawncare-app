@@ -6,6 +6,51 @@
   animation-play-state: paused !important;
 }
 
+/* Each blade moves across on one element and down on another. Together, a quarter
+   of a turn apart, the two movements draw an oval around the content. */
+.grass-swirl {
+  --turn: 1.6s;
+
+  position: relative;
+  width: fit-content;
+  /* Keeps the blades behind the text from going behind the page. */
+  isolation: isolate;
+}
+
+.swirl-across,
+.swirl-down {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The blades have blown away by the last frame. */
+.swirl-across {
+  opacity: 0;
+}
+
+/* Different ovals, so the blades don't follow each other in a line. */
+.swirl-across:nth-of-type(3n) {
+  inset: -18px 10px;
+}
+
+.swirl-across:nth-of-type(3n + 1) {
+  inset: -8px 0;
+}
+
+.swirl-down svg {
+  position: absolute;
+  top: calc(50% - 5px);
+  left: calc(50% - 16px);
+  width: 32px;
+  fill: #2f6b47;
+}
+
+.swirl-across:nth-of-type(even) svg {
+  width: 24px;
+  fill: #6fa67f;
+}
+
 .mowing-scene {
   --mower-width: 320px;
   --wheel-turns: 3;
@@ -117,6 +162,11 @@
 }
 
 @media (max-width: 760px) {
+  /* The name takes two lines here, so the oval hugs the longer one. */
+  .grass-swirl {
+    width: min-content;
+  }
+
   .truck-scene {
     --wheel-turns: 5;
   }
@@ -128,6 +178,21 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .swirl-across {
+    animation:
+      swirl-across calc(var(--turn) / 2) cubic-bezier(0.37, 0, 0.63, 1) var(--start) 4 alternate,
+      swirl-depth var(--turn) step-end var(--start) 2,
+      swirl-fade calc(var(--turn) * 2) linear var(--start);
+  }
+
+  .swirl-down {
+    animation: swirl-down calc(var(--turn) / 2) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--start) - var(--turn) / 4) 4.5 alternate;
+  }
+
+  .swirl-down svg {
+    animation: swirl-turn var(--turn) linear var(--start) 2;
+  }
+
   /* The same timing for all four keeps the cut right under the mower. */
   .mower-track,
   .tall-grass,
@@ -198,6 +263,32 @@
     stroke-dasharray: 30;
     animation: spray 0.5s ease-out 2.7s 4 backwards;
   }
+}
+
+@keyframes swirl-across {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(50%); }
+}
+
+@keyframes swirl-down {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(50%); }
+}
+
+/* In front while moving right, behind while moving left. */
+@keyframes swirl-depth {
+  from { z-index: 1; }
+  50% { z-index: -1; }
+}
+
+@keyframes swirl-fade {
+  10%, 85% { opacity: 1; }
+}
+
+/* Points each blade the way it is moving. */
+@keyframes swirl-turn {
+  from { transform: rotate(90deg); }
+  to { transform: rotate(-270deg); }
 }
 
 @keyframes drive {

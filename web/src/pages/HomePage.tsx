@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ContactLinks } from "../components/ContactLinks";
-import { CalendarScene, MowingScene, SunScene, TruckScene, WeedScene } from "../components/Drawings";
+import { CalendarScene, GrassSwirl, MowingScene, SunScene, TruckScene, WeedScene } from "../components/Drawings";
 import { HomeSection } from "../components/HomeSection";
 import { useTitle } from "../data/useTitle";
 
@@ -12,7 +12,9 @@ export function HomePage()
   return (
     <>
       <HomeSection drawing={<MowingScene />}>
-        <h1>Cisneros Landscaping</h1>
+        <GrassSwirl>
+          <h1>Cisneros Landscaping</h1>
+        </GrassSwirl>
         <p>{t("home.intro")}</p>
         <ContactLinks />
       </HomeSection>
