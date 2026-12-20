@@ -75,13 +75,13 @@ public class BookingService
     // Waits for any booking that holds one of these slots, then later bookings see the change.
     public async Task SetClosedPeriodsAsync(DateOnly date, List<VisitPeriod> closedPeriods)
     {
-        var isMorningClosed = closedPeriods.Contains(VisitPeriod.Morning);
-        var isAfternoonClosed = closedPeriods.Contains(VisitPeriod.Afternoon);
+        var periods = Enum.GetNames<VisitPeriod>();
+        var closed = closedPeriods.Select(period => period.ToString()).ToArray();
 
         await _dbContext.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO "ScheduleSlots" ("Date", "Period", "IsClosed")
-            VALUES ({date}, 'Morning', {isMorningClosed}), ({date}, 'Afternoon', {isAfternoonClosed})
+            SELECT {date}, period, period = ANY({closed}) FROM unnest({periods}) AS period
             ON CONFLICT ("Date", "Period") DO UPDATE SET "IsClosed" = EXCLUDED."IsClosed"
             """);
     }

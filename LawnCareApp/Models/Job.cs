@@ -13,7 +13,8 @@ public enum JobStatus
 public enum VisitPeriod
 {
     Morning,
-    Afternoon
+    Afternoon,
+    Evening
 }
 
 public enum RecurrencePattern

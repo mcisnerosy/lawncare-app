@@ -2,7 +2,7 @@
 // scheduledDate and paidOn are plain calendar dates like "2026-12-19".
 
 export const jobStatuses = ["Requested", "Scheduled", "Completed", "Cancelled", "Declined"] as const;
-export const visitPeriods = ["Morning", "Afternoon"] as const;
+export const visitPeriods = ["Morning", "Afternoon", "Evening"] as const;
 export const recurrencePatterns = ["None", "Weekly", "Biweekly"] as const;
 export const paymentMethods = ["Cash", "Venmo", "Check", "Zelle", "DirectDeposit"] as const;
 

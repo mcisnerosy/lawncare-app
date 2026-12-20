@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LawnCareApp.Controllers;
 
-// Days and half days the business is closed to client requests.
+// Days and parts of days the business is closed to client requests.
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = Roles.Admin)]

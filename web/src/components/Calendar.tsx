@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatDay, formatMonth, weekdayNames } from "../i18n/format";
+import { visitPeriods, type VisitPeriod } from "../api/types";
+import { dayStatus } from "../data/dayStatus";
+import { formatDay, formatList, formatMonth, weekdayNames } from "../i18n/format";
 import "./Calendar.css";
 
 interface CalendarProps {
@@ -9,13 +11,24 @@ interface CalendarProps {
   openDates: string[];
   value?: string;
   onChange: (date: string) => void;
-  // Extra information about a day: a small symbol, and the words screen readers hear.
-  markOf?: (date: string) => { symbol: string; text: string } | undefined;
+  // For the admin: colors each day by how much of it is closed to clients.
+  closedPeriodsOf?: (date: string) => VisitPeriod[];
+}
+
+// One bar each for morning, afternoon and evening. Filled means open, so the
+// calendar can be read without telling the colors apart.
+export function PeriodBars({ closed }: { closed: VisitPeriod[] })
+{
+  return (
+    <i className="period-bars" aria-hidden="true">
+      {visitPeriods.map((period) => <i key={period} className={closed.includes(period) ? "" : "bar-open"} />)}
+    </i>
+  );
 }
 
 // Each open day is a radio button, so the browser provides the keyboard support:
 // Tab enters the calendar and the arrow keys move between open days.
-export function Calendar({ label, openDates, value, onChange, markOf }: CalendarProps)
+export function Calendar({ label, openDates, value, onChange, closedPeriodsOf }: CalendarProps)
 {
   const { t } = useTranslation();
   const name = useId();
@@ -42,19 +55,22 @@ export function Calendar({ label, openDates, value, onChange, markOf }: Calendar
       return <span key={date} style={style} className="calendar-closed" aria-hidden="true">{day}</span>;
     }
 
-    const mark = markOf?.(date);
+    const closed = closedPeriodsOf?.(date);
+    const closedText = closed?.length
+      ? `, ${t("availability.closedFor", { periods: formatList(closed.map((period) => t(`period.${period}`))) })}`
+      : "";
 
     return (
-      <label key={date} style={style} className="calendar-day">
+      <label key={date} style={style} className={`calendar-day ${closed ? dayStatus(closed) : ""}`}>
         <input
           type="radio"
           name={name}
           className="visually-hidden"
-          aria-label={mark ? `${formatDay(date)}, ${mark.text}` : formatDay(date)}
+          aria-label={formatDay(date) + closedText}
           checked={date === value}
           onChange={() => onChange(date)}
         />
-        <span>{day}{mark && <small>{mark.symbol}</small>}</span>
+        <span>{day}{closed && <PeriodBars closed={closed} />}</span>
       </label>
     );
   }

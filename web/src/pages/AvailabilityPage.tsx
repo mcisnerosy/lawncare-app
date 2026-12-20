@@ -2,15 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getAvailability, setClosedPeriods } from "../api/endpoints";
 import { visitPeriods, type DayAvailability, type VisitPeriod } from "../api/types";
-import { Calendar } from "../components/Calendar";
+import { Calendar, PeriodBars } from "../components/Calendar";
 import { JobTable } from "../components/JobTable";
 import { PageHeader } from "../components/PageHeader";
 import { RowAction } from "../components/RowAction";
 import { useAdmin } from "../data/adminData";
+import { dayStatus } from "../data/dayStatus";
 import { useSingleAction } from "../data/useSingleAction";
 import { formatDay } from "../i18n/format";
 
-// Where the admin takes days or half days off, so clients can't request them.
+// Where the admin takes days or parts of days off, so clients can't request them.
 export function AvailabilityPage()
 {
   const { t } = useTranslation();
@@ -47,11 +48,11 @@ export function AvailabilityPage()
   const openJobs = data.jobs.filter((job) => job.status === "Scheduled" || job.status === "Requested");
   const jobsOnClosedTimes = openJobs.filter((job) => closedByDate.get(job.scheduledDate)?.includes(job.period));
 
-  function markOf(day: string)
-  {
-    const closedCount = closedByDate.get(day)?.length ?? 0;
-    return [undefined, { symbol: "½", text: t("availability.halfClosed") }, { symbol: "✕", text: t("availability.closed") }][closedCount];
-  }
+  const legend: { closed: VisitPeriod[]; text: string }[] = [
+    { closed: [], text: t("availability.allOpen") },
+    { closed: ["Morning"], text: t("availability.partlyClosed") },
+    { closed: [...visitPeriods], text: t("availability.closed") },
+  ];
 
   async function save(day: string, closedPeriods: VisitPeriod[])
   {
@@ -123,9 +124,14 @@ export function AvailabilityPage()
             openDates={days.map((day) => day.date)}
             value={date}
             onChange={setDate}
-            markOf={markOf}
+            closedPeriodsOf={(day) => closedByDate.get(day) ?? []}
           />
-          <p className="cell-note">{t("availability.legend")}</p>
+          <ul className="calendar-legend">
+            {legend.map(({ closed, text }) => (
+              <li key={text} className={dayStatus(closed)}><span><PeriodBars closed={closed} /></span>{text}</li>
+            ))}
+          </ul>
+          <p className="cell-note">{t("availability.bars")}</p>
         </div>
         {date && renderDay(date, closedByDate.get(date) ?? [])}
       </div>

@@ -48,7 +48,68 @@
   font-weight: 600;
 }
 
-.calendar-day small {
-  margin-left: 2px;
-  font-size: 0.75em;
+/* Admin calendar: how much of the day is closed. */
+
+.day-open {
+  --day-color: #dcece2;
+}
+
+.day-partial {
+  --day-color: #fbeabf;
+}
+
+.day-closed {
+  --day-color: #f3d3c7;
+}
+
+.day-open span,
+.day-partial span,
+.day-closed span {
+  background: var(--day-color);
+}
+
+/* Choosing a day keeps its color and adds a thick border. */
+.choice .day-open input:checked + span,
+.choice .day-partial input:checked + span,
+.choice .day-closed input:checked + span {
+  border-color: var(--ink);
+  background: var(--day-color);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
+}
+
+.period-bars {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.period-bars i {
+  width: 7px;
+  height: 6px;
+  border: 1px solid var(--ink);
+}
+
+.period-bars .bar-open {
+  background: var(--ink);
+}
+
+.calendar-legend {
+  margin: 0 0 20px;
+  padding: 0;
+  font-size: 0.8125rem;
+  list-style: none;
+}
+
+.calendar-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.calendar-legend span {
+  padding: 4px 8px;
+  border: 1px solid var(--input-underline);
 }

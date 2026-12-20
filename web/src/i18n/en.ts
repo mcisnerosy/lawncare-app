@@ -56,8 +56,8 @@ export const en: Translations = {
   status: {
     Requested: "Requested", Scheduled: "Scheduled", Completed: "Completed", Cancelled: "Cancelled", Declined: "Declined",
   },
-  period: { Morning: "morning", Afternoon: "afternoon" },
-  periodOption: { Morning: "Morning", Afternoon: "Afternoon" },
+  period: { Morning: "morning", Afternoon: "afternoon", Evening: "evening" },
+  periodOption: { Morning: "Morning", Afternoon: "Afternoon", Evening: "Evening, after 5" },
   visitStatus: {
     Requested: "Requested", Scheduled: "Scheduled", Completed: "Completed", Cancelled: "Cancelled", Declined: "Declined",
   },
@@ -87,7 +87,9 @@ export const en: Translations = {
   },
   availability: {
     help: "Tap a day to close it to client requests. You can still schedule jobs yourself.",
-    legend: "✕ Closed. ½ Half day closed.", open: "Open", closed: "Closed", halfClosed: "Half day closed",
+    allOpen: "Open all day", partlyClosed: "Partly closed",
+    bars: "Bars: morning, afternoon and evening. A filled bar is open.", closedFor: "closed {{periods}}",
+    open: "Open", closed: "Closed",
     openIt: "Open", closeIt: "Close", openDay: "Open the whole day", closeDay: "Close the whole day",
     jobs_one: "{{count}} job", jobs_other: "{{count}} jobs", conflicts: "Jobs at closed times",
     conflictsHelp: "Closing a time doesn't cancel these jobs. Edit them if you want to change the date.",

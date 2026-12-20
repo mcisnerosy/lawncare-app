@@ -53,8 +53,8 @@ export const es = {
   status: {
     Requested: "Solicitado", Scheduled: "Programado", Completed: "Completado", Cancelled: "Cancelado", Declined: "Rechazado",
   },
-  period: { Morning: "por la mañana", Afternoon: "por la tarde" },
-  periodOption: { Morning: "Por la mañana", Afternoon: "Por la tarde" },
+  period: { Morning: "por la mañana", Afternoon: "por la tarde", Evening: "por la noche" },
+  periodOption: { Morning: "Por la mañana", Afternoon: "Por la tarde", Evening: "Por la noche, después de las 5" },
   visitStatus: {
     Requested: "Solicitada", Scheduled: "Programada", Completed: "Completada", Cancelled: "Cancelada", Declined: "Rechazada",
   },
@@ -84,7 +84,9 @@ export const es = {
   },
   availability: {
     help: "Toca un día para cerrarlo a las solicitudes de clientes. Tú puedes seguir programando trabajos.",
-    legend: "✕ Cerrado. ½ Medio día cerrado.", open: "Abierto", closed: "Cerrado", halfClosed: "Medio día cerrado",
+    allOpen: "Todo el día abierto", partlyClosed: "Una parte cerrada",
+    bars: "Barras: mañana, tarde y noche. Una barra llena está abierta.", closedFor: "cerrado {{periods}}",
+    open: "Abierto", closed: "Cerrado",
     openIt: "Abrir", closeIt: "Cerrar", openDay: "Abrir todo el día", closeDay: "Cerrar todo el día",
     jobs_one: "{{count}} trabajo", jobs_other: "{{count}} trabajos", conflicts: "Trabajos en horarios cerrados",
     conflictsHelp: "Cerrar un horario no cancela estos trabajos. Edítalos si quieres cambiar la fecha.",

@@ -27,6 +27,12 @@ export function formatMonth(isoMonth: string): string
   return parseDate(`${isoMonth}-01`).toLocaleDateString(locale(), { month: "long", year: "numeric" });
 }
 
+// "a, b and c" in the current language.
+export function formatList(items: string[]): string
+{
+  return new Intl.ListFormat(locale()).format(items);
+}
+
 // Short names from Sunday to Saturday.
 export function weekdayNames(): string[]
 {

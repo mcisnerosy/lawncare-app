@@ -189,12 +189,12 @@ public class BookingTests(PostgresFixture app) : IClassFixture<PostgresFixture>
         var path = $"/api/availability/{date:yyyy-MM-dd}";
         await admin.PutAsJsonAsync(path, new { closedPeriods = new[] { "Morning" } });
 
-        Assert.Equal(["Afternoon"], await ReadOpenPeriodsAsync());
+        Assert.Equal(["Afternoon", "Evening"], await ReadOpenPeriodsAsync());
         Assert.Equal("DateUnavailable", await ReadCodeAsync(await RequestVisitAsync(client, date)));
 
         await admin.PutAsJsonAsync(path, new { closedPeriods = Array.Empty<string>() });
 
-        Assert.Equal(["Morning", "Afternoon"], await ReadOpenPeriodsAsync());
+        Assert.Equal(["Morning", "Afternoon", "Evening"], await ReadOpenPeriodsAsync());
         Assert.Equal(HttpStatusCode.Created, (await RequestVisitAsync(client, date)).StatusCode);
     }
 
@@ -211,7 +211,7 @@ public class BookingTests(PostgresFixture app) : IClassFixture<PostgresFixture>
             .Where(s => s.GetProperty("date").GetString() == date.ToString("yyyy-MM-dd"))
             .Select(s => s.GetProperty("period").GetString());
 
-        Assert.Equal(["Afternoon"], periods);
+        Assert.Equal(["Afternoon", "Evening"], periods);
     }
 
     [Fact]

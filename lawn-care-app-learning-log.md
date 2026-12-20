@@ -881,7 +881,7 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 **A request is a job with the status Requested, not a separate table.** The booking and the schedule entry are the same row, so they can't disagree. A request holds its spot until it is approved, declined, or cancelled. Approving changes the status only if it is still Requested, in a single statement, so an approval and a cancellation at the same moment can't both work.
 
-**Double bookings are prevented with row locks.** A slot is a date plus morning or afternoon, and holds 4 visits (`Booking:SlotCapacity`). A unique constraint can enforce one booking per slot but not "at most 4", so each slot has a row that a booking locks with `SELECT ... FOR UPDATE` before counting. Others wait, then count again and see the new booking. Everything happens in one transaction, so a failure leaves nothing behind. Locks are always taken in the same order, client then slot, which prevents deadlocks. The admin can still overfill a slot on purpose.
+**Double bookings are prevented with row locks.** A slot is a date plus morning, afternoon or evening, and holds 4 visits (`Booking:SlotCapacity`). A unique constraint can enforce one booking per slot but not "at most 4", so each slot has a row that a booking locks with `SELECT ... FOR UPDATE` before counting. Others wait, then count again and see the new booking. Everything happens in one transaction, so a failure leaves nothing behind. Locks are always taken in the same order, client then slot, which prevents deadlocks. The admin can still overfill a slot on purpose.
 
 **Invitations instead of open sign-up.** The admin creates a link that works once and expires in 7 days, and the client picks their own password. The same link type resets a forgotten password. Only the token's hash is stored, and it sits after the `#` in the address, which browsers never send to a server. Tradeoff: the admin sends it by hand, because the app can't send email.
 
@@ -889,7 +889,11 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 **Clients pick a day on a calendar, then a time.** It replaced one long list of every open time. The calendar is a small component of our own, so no library was added. Each open day is a radio button, which gives arrow key support for free. Full or closed times are shown as not available, and the API still makes the final decision.
 
-**The admin closes days or half days on an availability page.** Closing sets a column on the same slot row that bookings lock, so a request can't slip in while a time is being closed. A separate table of days off was considered, but it would have needed its own lock. Closing never cancels existing jobs: the page lists them so the admin decides.
+**The admin closes days or parts of days on an availability page.** Closing sets a column on the same slot row that bookings lock, so a request can't slip in while a time is being closed. A separate table of days off was considered, but it would have needed its own lock. Closing never cancels existing jobs: the page lists them so the admin decides.
+
+**Evenings were added as a third time of day, with no migration.** The period is stored as text, so a new enum value was enough. The cost is that the database itself doesn't limit which words are allowed, only the app does. Evenings use the same limit of 4 as the other times.
+
+**The admin calendar uses color plus bars.** Color shows open, partly closed or closed. Three small bars show which part of the day is open, because color alone would leave out people who can't tell the colors apart (WCAG 1.4.1).
 
 **Generating visits twice at once no longer creates duplicates** (the gap left in Phase 2). It takes a lock first.
 

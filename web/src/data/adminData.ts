@@ -1,5 +1,5 @@
 import { clientsApi, jobsApi, paymentsApi, propertiesApi } from "../api/endpoints";
-import type { Client, Job, Payment, Property } from "../api/types";
+import { visitPeriods, type Client, type Job, type Payment, type Property } from "../api/types";
 import { formatDate } from "../i18n/format";
 import { useShell } from "./shell";
 
@@ -50,8 +50,8 @@ export async function loadAdminData(): Promise<AdminData>
     clients: clients.sort((a, b) => clientName(a.id).localeCompare(clientName(b.id))),
     properties: properties.sort((a, b) => propertyName(a.id).localeCompare(propertyName(b.id))),
     jobs: jobs.sort((a, b) =>
-      // Morning sorts before Afternoon because the names are compared in reverse.
-      a.scheduledDate.localeCompare(b.scheduledDate) || b.period.localeCompare(a.period)),
+      a.scheduledDate.localeCompare(b.scheduledDate)
+        || visitPeriods.indexOf(a.period) - visitPeriods.indexOf(b.period)),
     payments: payments.sort((a, b) => b.paidOn.localeCompare(a.paidOn)),
     unpaidJobs: jobs.filter((job) => job.status === "Completed" && !paidJobIds.has(job.id)),
     clientName,
