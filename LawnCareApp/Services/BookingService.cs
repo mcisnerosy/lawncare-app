@@ -19,6 +19,9 @@ public class BookingService
 {
     private const int BookingWindowDays = 30;
 
+    // How far ahead the admin can plan time off.
+    private const int AvailabilityDays = 180;
+
     // Stops one client from holding the whole schedule with unanswered requests.
     private const int MaxOpenRequests = 3;
 
@@ -51,12 +54,36 @@ public class BookingService
 
         var countBySlot = taken.CountBy(j => new SlotDto(j.ScheduledDate.ToDateOnly(), j.Period)).ToDictionary();
 
-        return Enumerable.Range(0, BookingWindowDays)
-            .Select(day => firstDay.AddDays(day))
-            .Where(date => !_closedDays.Contains(date.DayOfWeek))
+        var closed = await GetClosedSlotsAsync(firstDay, lastDay);
+
+        return WorkingDays(BookingWindowDays)
             .SelectMany(date => Enum.GetValues<VisitPeriod>().Select(period => new SlotDto(date, period)))
-            .Where(slot => countBySlot.GetValueOrDefault(slot) < _slotCapacity)
+            .Where(slot => !closed.Contains(slot) && countBySlot.GetValueOrDefault(slot) < _slotCapacity)
             .ToList();
+    }
+
+    public async Task<List<DayAvailabilityDto>> GetAvailabilityAsync()
+    {
+        var closed = await GetClosedSlotsAsync(_calendar.Today, _calendar.Today.AddDays(AvailabilityDays));
+        var closedByDate = closed.ToLookup(slot => slot.Date, slot => slot.Period);
+
+        return WorkingDays(AvailabilityDays)
+            .Select(date => new DayAvailabilityDto(date, closedByDate[date].Order().ToList()))
+            .ToList();
+    }
+
+    // Waits for any booking that holds one of these slots, then later bookings see the change.
+    public async Task SetClosedPeriodsAsync(DateOnly date, List<VisitPeriod> closedPeriods)
+    {
+        var isMorningClosed = closedPeriods.Contains(VisitPeriod.Morning);
+        var isAfternoonClosed = closedPeriods.Contains(VisitPeriod.Afternoon);
+
+        await _dbContext.Database.ExecuteSqlAsync(
+            $"""
+            INSERT INTO "ScheduleSlots" ("Date", "Period", "IsClosed")
+            VALUES ({date}, 'Morning', {isMorningClosed}), ({date}, 'Afternoon', {isAfternoonClosed})
+            ON CONFLICT ("Date", "Period") DO UPDATE SET "IsClosed" = EXCLUDED."IsClosed"
+            """);
     }
 
     public async Task<(Job? Job, BookingProblem? Problem)> RequestVisitAsync(RequestVisitDto request)
@@ -97,6 +124,12 @@ public class BookingService
         }
 
         await LockSlotAsync(request.Date, request.Period);
+
+        // Read after the lock, so a time the admin just closed is included.
+        if ((await GetClosedSlotsAsync(request.Date, request.Date)).Contains(new SlotDto(request.Date, request.Period)))
+        {
+            return (null, BookingProblem.DateUnavailable);
+        }
 
         // Counted after the lock, so a booking that finished a moment ago is included.
         var spotsTaken = await JobsHoldingASpot(request.Date, request.Date).CountAsync(j => j.Period == request.Period);
@@ -139,10 +172,26 @@ public class BookingService
         var periodName = period.ToString();
 
         await _dbContext.Database.ExecuteSqlAsync(
-            $"""INSERT INTO "ScheduleSlots" ("Date", "Period") VALUES ({date}, {periodName}) ON CONFLICT DO NOTHING""");
+            $"""INSERT INTO "ScheduleSlots" ("Date", "Period", "IsClosed") VALUES ({date}, {periodName}, false) ON CONFLICT DO NOTHING""");
 
         await _dbContext.Database.ExecuteSqlAsync(
             $"""SELECT 1 FROM "ScheduleSlots" WHERE "Date" = {date} AND "Period" = {periodName} FOR UPDATE""");
+    }
+
+    // The next days from tomorrow on, without the weekdays that are always closed.
+    private IEnumerable<DateOnly> WorkingDays(int count)
+    {
+        return Enumerable.Range(1, count)
+            .Select(_calendar.Today.AddDays)
+            .Where(date => !_closedDays.Contains(date.DayOfWeek));
+    }
+
+    private Task<HashSet<SlotDto>> GetClosedSlotsAsync(DateOnly firstDay, DateOnly lastDay)
+    {
+        return _dbContext.ScheduleSlots
+            .Where(s => s.IsClosed && s.Date >= firstDay && s.Date <= lastDay)
+            .Select(s => new SlotDto(s.Date, s.Period))
+            .ToHashSetAsync();
     }
 
     // Skips the per-client filter on purpose: other clients' visits fill slots too.

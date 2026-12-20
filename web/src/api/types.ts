@@ -87,6 +87,11 @@ export interface Slot {
   period: VisitPeriod;
 }
 
+export interface DayAvailability {
+  date: string;
+  closedPeriods: VisitPeriod[];
+}
+
 export interface VisitRequest extends Slot {
   propertyId: number;
   notes: string | null;

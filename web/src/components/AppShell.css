@@ -111,7 +111,7 @@
 }
 
 /* The links drop to their own row before the header gets crowded. */
-@media (max-width: 1160px) {
+@media (max-width: 1300px) {
   .top-nav {
     position: static;
     flex-wrap: wrap;

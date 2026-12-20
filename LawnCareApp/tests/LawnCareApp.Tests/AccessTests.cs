@@ -22,6 +22,7 @@ public class AccessTests(PostgresFixture app) : IClassFixture<PostgresFixture>
     [InlineData("/api/properties")]
     [InlineData("/api/jobs")]
     [InlineData("/api/payments")]
+    [InlineData("/api/availability")]
     public async Task AdminRoutes_RefuseClients(string path)
     {
         var client = await app.AddClientAsync();

@@ -1,6 +1,7 @@
 export const es = {
   app: { skipToContent: "Saltar al contenido", loading: "Cargando datos" },
   nav: {
+    availability: "Disponibilidad",
     main: "Principal", dashboard: "Panel", clients: "Clientes", properties: "Propiedades",
     jobs: "Trabajos", payments: "Pagos", new: "Nuevo", logout: "Cerrar sesión", password: "Contraseña",
   },
@@ -76,14 +77,21 @@ export const es = {
     noProperties: "Todavía no tienes una propiedad registrada. Comunícate con nosotros para agregarla.",
     requestHelp: "Elige un horario libre. Te lo reservamos hasta confirmar la visita.",
     noSlots: "No hay horarios libres en los próximos 30 días.",
-    day: "Día", time: "Horario para el {{day}}", full: "{{time}} (lleno)",
+    day: "Día", time: "Horario para el {{day}}", unavailable: "{{time}} (no disponible)",
     chooseFirst: "Elige un día y un horario.", message: "Mensaje", send: "Enviar solicitud", sent: "Solicitud enviada.",
     cancel: "Cancelar solicitud", cancelled: "Solicitud cancelada.",
     cancelFailed: "No se pudo cancelar. Es posible que ya la hayan respondido.", visitDate: "Fecha de visita",
   },
+  availability: {
+    help: "Toca un día para cerrarlo a las solicitudes de clientes. Tú puedes seguir programando trabajos.",
+    legend: "✕ Cerrado. ½ Medio día cerrado.", open: "Abierto", closed: "Cerrado", halfClosed: "Medio día cerrado",
+    openIt: "Abrir", closeIt: "Cerrar", openDay: "Abrir todo el día", closeDay: "Cerrar todo el día",
+    jobs_one: "{{count}} trabajo", jobs_other: "{{count}} trabajos", conflicts: "Trabajos en horarios cerrados",
+    conflictsHelp: "Cerrar un horario no cancela estos trabajos. Edítalos si quieres cambiar la fecha.",
+  },
   calendar: { previous: "Mes anterior", next: "Mes siguiente" },
   booking: {
-    PropertyNotFound: "No se encontró esa propiedad.", DateUnavailable: "Esa fecha no está disponible.",
+    PropertyNotFound: "No se encontró esa propiedad.", DateUnavailable: "Ese día u horario no está disponible.",
     PropertyAlreadyBooked: "Esta propiedad ya tiene una visita ese día.",
     TooManyRequests: "Ya tienes 3 solicitudes pendientes. Espera una respuesta o cancela una.",
     SlotFull: "Ese horario se acaba de llenar. Elige otro.",

@@ -3,6 +3,7 @@ import { useAuth } from "./auth/AuthContext";
 import { AdminShell } from "./components/AdminShell";
 import { PortalShell } from "./components/PortalShell";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { AvailabilityPage } from "./pages/AvailabilityPage";
 import { ClientDetailPage } from "./pages/ClientDetailPage";
 import { ClientsPage } from "./pages/ClientsPage";
 import { DashboardPage } from "./pages/DashboardPage";
@@ -32,6 +33,7 @@ export default function App()
             <Route path="/properties" element={<PropertiesPage />} />
             <Route path="/properties/:id" element={<PropertyDetailPage />} />
             <Route path="/jobs" element={<JobsPage />} />
+            <Route path="/availability" element={<AvailabilityPage />} />
             <Route path="/payments" element={<PaymentsPage />} />
           </>
         )}

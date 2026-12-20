@@ -26,7 +26,7 @@ Repository: https://github.com/mcisnerosy/lawncare-app (private)
 | 4. Client portal | Built on branch `phase-4-client-portal` |
 | 5. Caching, logging, Docker, staging | **Next, not started** |
 
-All 83 backend tests pass, and some need a running PostgreSQL. The frontend has no automated tests. It runs only on my Mac and is not deployed.
+All 85 backend tests pass, and some need a running PostgreSQL. The frontend has no automated tests. It runs only on my Mac and is not deployed.
 
 ## Architecture
 
@@ -38,7 +38,7 @@ React app (`web/`, port 5173) calls an ASP.NET Core Web API (`LawnCareApp/`, por
 - **Accounts:** no registration endpoint. Admins are created with the `set-admin-password` command.
 - **Roles:** Admin and Client. A route that names no role is admin only. Clients join through a one-time invitation link.
 - **Data separation:** EF Core query filters in `LawnCareDbContext` limit clients to their own records.
-- **Booking:** a request is a job with the status Requested. `BookingService` locks the client, then the slot, then counts. Always lock in that order.
+- **Booking:** a request is a job with the status Requested. `BookingService` locks the client, then the slot, then counts. Always lock in that order. Closed days live on the same slot row (`IsClosed`).
 - **Encryption:** client phone numbers, emails, and property access notes use AES-256-GCM through an EF Core value converter. They can't be searched or sorted in SQL.
 - **Dates:** the API uses calendar dates (`DateOnly`). Columns are `timestamptz` holding midnight UTC.
 - **Frontend:** `AppShell` loads all data once and shares it. Every form is a list of fields passed to `EntityForm`. Text lives in `web/src/i18n`, Spanish first, with English typed against it.
@@ -98,7 +98,7 @@ React app (`web/`, port 5173) calls an ASP.NET Core Web API (`LawnCareApp/`, por
 - Jobs have no price, so any payment marks a job as paid and partial payments are not detected.
 - "Overdue" means completed and unpaid, with no grace period.
 - A cancelled session can keep working for up to 15 minutes.
-- Clients can't request Sundays, but single days off such as holidays can't be blocked yet.
+- Recurring visits are still generated on days the admin closed. The availability page lists them.
 - Names and street addresses are not encrypted.
 - Not tested with a screen reader.
 - `main` has no branch protection, so a failing check does not block a merge.

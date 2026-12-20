@@ -236,6 +236,9 @@ namespace LawnCareApp.Data.Migrations
                     b.Property<string>("Period")
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("boolean");
+
                     b.HasKey("Date", "Period");
 
                     b.ToTable("ScheduleSlots");

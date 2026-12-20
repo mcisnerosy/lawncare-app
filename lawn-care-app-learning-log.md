@@ -887,7 +887,9 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 **Booking rules picked as defaults:** up to 30 days ahead, starting tomorrow, one visit per property per day, and at most 3 open requests per client so nobody can hold the whole calendar. "Today" uses the business's time zone (`Booking:TimeZone`), because the server's UTC date is already tomorrow during a US evening.
 
-**Clients pick a day on a calendar, then a time.** It replaced one long list of every open time. The calendar is a small component of our own, so no library was added. Each open day is a radio button, which gives arrow key support for free. Full times are shown as full, and the API still makes the final decision.
+**Clients pick a day on a calendar, then a time.** It replaced one long list of every open time. The calendar is a small component of our own, so no library was added. Each open day is a radio button, which gives arrow key support for free. Full or closed times are shown as not available, and the API still makes the final decision.
+
+**The admin closes days or half days on an availability page.** Closing sets a column on the same slot row that bookings lock, so a request can't slip in while a time is being closed. A separate table of days off was considered, but it would have needed its own lock. Closing never cancels existing jobs: the page lists them so the admin decides.
 
 **Generating visits twice at once no longer creates duplicates** (the gap left in Phase 2). It takes a lock first.
 
@@ -899,9 +901,9 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 - Generating visits now locks the client, like booking does, so the two can't fill the same day.
 - If open times failed to load, the request dialog had no way out on a phone.
 
-**Tests:** 83 in total. The new ones run against real PostgreSQL, because the in-memory database has no locks. One sends ten simultaneous requests for the last spot and expects exactly one winner. The slot lock, the client lock when booking, and the query filters were each removed once to confirm that a test fails without them. CI now runs a PostgreSQL service.
+**Tests:** 85 in total. The new ones run against real PostgreSQL, because the in-memory database has no locks. One sends ten simultaneous requests for the last spot and expects exactly one winner. The slot lock, the client lock when booking, and the query filters were each removed once to confirm that a test fails without them. CI now runs a PostgreSQL service.
 
-**Known limits:** job notes are private to the admin, so clients don't see them. Clients can't request Sundays (`Booking:ClosedDays`), though the admin can still schedule them. Single days off, such as holidays, can't be blocked yet.
+**Known limits:** job notes are private to the admin, so clients don't see them. Clients can't request Sundays (`Booking:ClosedDays`), though the admin can still schedule them. Recurring visits are still generated on closed days, and the availability page lists them as a reminder.
 
 ---
 

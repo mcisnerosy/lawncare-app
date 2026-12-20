@@ -9,11 +9,13 @@ interface CalendarProps {
   openDates: string[];
   value?: string;
   onChange: (date: string) => void;
+  // Extra information about a day: a small symbol, and the words screen readers hear.
+  markOf?: (date: string) => { symbol: string; text: string } | undefined;
 }
 
 // Each open day is a radio button, so the browser provides the keyboard support:
 // Tab enters the calendar and the arrow keys move between open days.
-export function Calendar({ label, openDates, value, onChange }: CalendarProps)
+export function Calendar({ label, openDates, value, onChange, markOf }: CalendarProps)
 {
   const { t } = useTranslation();
   const name = useId();
@@ -40,17 +42,19 @@ export function Calendar({ label, openDates, value, onChange }: CalendarProps)
       return <span key={date} style={style} className="calendar-closed" aria-hidden="true">{day}</span>;
     }
 
+    const mark = markOf?.(date);
+
     return (
       <label key={date} style={style} className="calendar-day">
         <input
           type="radio"
           name={name}
           className="visually-hidden"
-          aria-label={formatDay(date)}
+          aria-label={mark ? `${formatDay(date)}, ${mark.text}` : formatDay(date)}
           checked={date === value}
           onChange={() => onChange(date)}
         />
-        <span>{day}</span>
+        <span>{day}{mark && <small>{mark.symbol}</small>}</span>
       </label>
     );
   }

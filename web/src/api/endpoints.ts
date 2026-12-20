@@ -1,7 +1,7 @@
 import { apiFetch } from "./client";
 import type {
-  AccessToken, Client, ClientInput, Invitation, Job, JobInput, JobUpdate, Payment, PaymentInput, Portal, PortalVisit,
-  Property, PropertyInput, Slot, VisitRequest,
+  AccessToken, Client, ClientInput, DayAvailability, Invitation, Job, JobInput, JobUpdate, Payment, PaymentInput, Portal, PortalVisit,
+  Property, PropertyInput, Slot, VisitPeriod, VisitRequest,
 } from "./types";
 
 export const login = (username: string, password: string) =>
@@ -43,6 +43,10 @@ export const answerRequest = (jobId: number, answer: "approve" | "decline") =>
 
 export const createInvitation = (clientId: number) =>
   apiFetch<{ token: string }>(`/api/clients/${clientId}/invitation`, "POST");
+
+export const getAvailability = () => apiFetch<DayAvailability[]>("/api/availability");
+export const setClosedPeriods = (date: string, closedPeriods: VisitPeriod[]) =>
+  apiFetch<void>(`/api/availability/${date}`, "PUT", { closedPeriods });
 
 // Client portal
 export const getPortal = () => apiFetch<Portal>("/api/portal");

@@ -47,3 +47,8 @@
   border-color: var(--input-underline);
   font-weight: 600;
 }
+
+.calendar-day small {
+  margin-left: 2px;
+  font-size: 0.75em;
+}

@@ -1,9 +1,12 @@
 namespace LawnCareApp.Models;
 
-// One morning or afternoon. Holds no counts: the row exists so that bookings for
-// the same slot can lock it and take turns.
+// One morning or afternoon. Bookings for the same slot lock its row and take turns.
+// How full it is comes from counting jobs, so it isn't stored here.
 public class ScheduleSlot
 {
     public DateOnly Date { get; set; }
     public VisitPeriod Period { get; set; }
+
+    // The admin took this time off. Only stops client requests.
+    public bool IsClosed { get; set; }
 }

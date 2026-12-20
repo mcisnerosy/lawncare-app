@@ -361,6 +361,18 @@ section {
   gap: 4px 16px;
 }
 
+/* Availability */
+
+.availability {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 400px));
+  gap: 0 48px;
+}
+
+.availability section {
+  margin-top: 24px;
+}
+
 /* Tabs */
 
 .tab-list {

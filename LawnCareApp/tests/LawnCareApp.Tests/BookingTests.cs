@@ -172,6 +172,33 @@ public class BookingTests(PostgresFixture app) : IClassFixture<PostgresFixture>
     }
 
     [Fact]
+    public async Task AClosedTime_IsHiddenAndRefused_UntilItIsOpenedAgain()
+    {
+        var date = PostgresFixture.OpenDay(19);
+        var client = await app.AddClientAsync();
+        var admin = await app.SignInAdminAsync();
+
+        async Task<string[]> ReadOpenPeriodsAsync()
+        {
+            var slots = await client.Browser.GetFromJsonAsync<JsonElement>("/api/portal/slots");
+            return slots.EnumerateArray()
+                .Where(s => s.GetProperty("date").GetString() == date.ToString("yyyy-MM-dd"))
+                .Select(s => s.GetProperty("period").GetString()!).ToArray();
+        }
+
+        var path = $"/api/availability/{date:yyyy-MM-dd}";
+        await admin.PutAsJsonAsync(path, new { closedPeriods = new[] { "Morning" } });
+
+        Assert.Equal(["Afternoon"], await ReadOpenPeriodsAsync());
+        Assert.Equal("DateUnavailable", await ReadCodeAsync(await RequestVisitAsync(client, date)));
+
+        await admin.PutAsJsonAsync(path, new { closedPeriods = Array.Empty<string>() });
+
+        Assert.Equal(["Morning", "Afternoon"], await ReadOpenPeriodsAsync());
+        Assert.Equal(HttpStatusCode.Created, (await RequestVisitAsync(client, date)).StatusCode);
+    }
+
+    [Fact]
     public async Task OpenSlots_LeaveOutFullOnes_WithoutSayingWhoBookedThem()
     {
         var date = PostgresFixture.OpenDay(15);

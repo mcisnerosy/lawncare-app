@@ -83,7 +83,7 @@ export function RequestVisitForm({ close }: { close: () => void })
                     checked={isOpen && option === period}
                     onChange={() => setPeriod(option)}
                   />
-                  <span>{isOpen ? label : t("portal.full", { time: label })}</span>
+                  <span>{isOpen ? label : t("portal.unavailable", { time: label })}</span>
                 </label>
               );
             })}

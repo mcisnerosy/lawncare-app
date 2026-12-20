@@ -4,6 +4,7 @@ import type { Translations } from "./es";
 export const en: Translations = {
   app: { skipToContent: "Skip to content", loading: "Loading data" },
   nav: {
+    availability: "Availability",
     main: "Main", dashboard: "Dashboard", clients: "Clients", properties: "Properties",
     jobs: "Jobs", payments: "Payments", new: "New", logout: "Sign out", password: "Password",
   },
@@ -79,14 +80,21 @@ export const en: Translations = {
     noProperties: "You don't have a property on file yet. Contact us to add it.",
     requestHelp: "Choose an open time. We hold it for you until the visit is confirmed.",
     noSlots: "There are no open times in the next 30 days.",
-    day: "Day", time: "Time for {{day}}", full: "{{time}} (full)",
+    day: "Day", time: "Time for {{day}}", unavailable: "{{time}} (not available)",
     chooseFirst: "Choose a day and a time.", message: "Message", send: "Send request", sent: "Request sent.",
     cancel: "Cancel request", cancelled: "Request cancelled.",
     cancelFailed: "Couldn't cancel. It may have already been answered.", visitDate: "Visit date",
   },
+  availability: {
+    help: "Tap a day to close it to client requests. You can still schedule jobs yourself.",
+    legend: "✕ Closed. ½ Half day closed.", open: "Open", closed: "Closed", halfClosed: "Half day closed",
+    openIt: "Open", closeIt: "Close", openDay: "Open the whole day", closeDay: "Close the whole day",
+    jobs_one: "{{count}} job", jobs_other: "{{count}} jobs", conflicts: "Jobs at closed times",
+    conflictsHelp: "Closing a time doesn't cancel these jobs. Edit them if you want to change the date.",
+  },
   calendar: { previous: "Previous month", next: "Next month" },
   booking: {
-    PropertyNotFound: "That property wasn't found.", DateUnavailable: "That date isn't available.",
+    PropertyNotFound: "That property wasn't found.", DateUnavailable: "That day or time isn't available.",
     PropertyAlreadyBooked: "This property already has a visit that day.",
     TooManyRequests: "You already have 3 open requests. Wait for an answer or cancel one.",
     SlotFull: "That time just filled up. Choose another.",

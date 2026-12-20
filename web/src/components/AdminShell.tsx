@@ -23,6 +23,7 @@ export function AdminShell()
         { to: "/properties", label: t("nav.properties") },
         { to: "/jobs", label: t("nav.jobs") },
         { to: "/payments", label: t("nav.payments") },
+        { to: "/availability", label: t("nav.availability") },
       ]}
     >
       {/* The native popover handles Escape, outside clicks, and focus return. */}

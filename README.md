@@ -32,7 +32,7 @@ dotnet run --project LawnCareApp -- set-admin-password YOUR_USERNAME
 
 Open a client's page, go to the portal access tab, and create a link to send them. It works once and expires in 7 days. The same link resets a forgotten password.
 
-`Booking` in `LawnCareApp/appsettings.json` sets how many visits fit in a morning or an afternoon, the weekdays clients can't request, and the business's time zone.
+`Booking` in `LawnCareApp/appsettings.json` sets how many visits fit in a morning or an afternoon, the weekdays clients can never request, and the business's time zone.
 
 ## Maintenance commands
 
