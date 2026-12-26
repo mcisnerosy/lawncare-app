@@ -1,4 +1,5 @@
 using LawnCareApp.Dtos;
+using LawnCareApp.Helpers;
 using LawnCareApp.Models;
 using LawnCareApp.Data;
 using Microsoft.AspNetCore.Mvc;
@@ -10,6 +11,7 @@ namespace LawnCareApp.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = Roles.Admin)]
+[ClearsOpenSlots]
 public class PropertiesController : ControllerBase
 {
     private readonly LawnCareDbContext _dbContext;

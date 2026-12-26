@@ -45,6 +45,8 @@ builder.Services.AddDbContext<LawnCareDbContext>(options => options.UseNpgsql(co
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<CurrentUser>();
 builder.Services.AddSingleton<BusinessCalendar>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<OpenSlotsCache>();
 builder.Services.AddSingleton<JobSchedulingService>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<BookingService>();

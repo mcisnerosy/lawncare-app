@@ -14,6 +14,7 @@ namespace LawnCareApp.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = Roles.Client)]
+[ClearsOpenSlots]
 public class PortalController : ControllerBase
 {
     private readonly LawnCareDbContext _dbContext;

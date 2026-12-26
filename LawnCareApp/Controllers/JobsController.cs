@@ -12,6 +12,7 @@ namespace LawnCareApp.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = Roles.Admin)]
+[ClearsOpenSlots]
 public class JobsController : ControllerBase
 {
     private readonly LawnCareDbContext _dbContext;
