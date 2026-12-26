@@ -4,6 +4,7 @@ import { ApiError } from "../api/client";
 import { answerRequest, generateOccurrences, jobsApi } from "../api/endpoints";
 import type { Job } from "../api/types";
 import { useAdmin } from "../data/adminData";
+import { errorText } from "../data/errorText";
 import { useSingleAction } from "../data/useSingleAction";
 import { DeleteDialog } from "../forms/DeleteDialog";
 import { EntityForm } from "../forms/EntityForm";
@@ -38,7 +39,7 @@ export function JobTable({ jobs, caption }: { jobs: Job[]; caption?: string })
         return;
       }
 
-      announceError(t("errors.generic"));
+      announceError(errorText(error));
       return;
     }
 

@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../api/client";
+import { errorText } from "../data/errorText";
 
 type FieldElement = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -114,7 +115,7 @@ export function EntityForm({ fields, submitLabel, onSubmit, onCancel, describeEr
       }
       else
       {
-        setFormError(describeError?.(error) ?? t("errors.generic"));
+        setFormError(describeError?.(error) ?? errorText(error));
       }
     }
     finally

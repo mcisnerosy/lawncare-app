@@ -8,6 +8,7 @@ import { PageHeader } from "../components/PageHeader";
 import { RowAction } from "../components/RowAction";
 import { useAdmin } from "../data/adminData";
 import { dayStatus } from "../data/dayStatus";
+import { errorText } from "../data/errorText";
 import { useSingleAction } from "../data/useSingleAction";
 import { formatDay } from "../i18n/format";
 
@@ -70,9 +71,9 @@ export function AvailabilityPage()
     {
       await setClosedPeriods(day, closedPeriods);
     }
-    catch
+    catch (error)
     {
-      announceError(t("errors.generic"));
+      announceError(errorText(error));
       return;
     }
     finally
