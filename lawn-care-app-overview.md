@@ -2,7 +2,7 @@
 
 ## What this is
 
-A full stack business management app built for my dad's solo lawn care business. He currently runs everything from memory: no records of who paid what or when, no scheduling system beyond his own recollection, and no way to communicate with clients beyond texting. This app replaces all of that with a real system, clients, properties, jobs, and payments all tracked properly, with an admin side for him and a future client-facing side for the people he mows for.
+A full stack business management app built for my dad's solo lawn care business. He currently runs everything from memory: no records of who paid what or when, no scheduling system beyond his own recollection, and no way to communicate with clients beyond texting. This app replaces all of that with a real system, clients, properties, jobs, and payments all tracked properly, with an admin side for him, a client portal for the people he mows for, and a public website.
 
 ## Why this project exists
 
@@ -47,7 +47,7 @@ Not just touched, actually understood well enough to defend:
 
 **Phase 4 — Client-Facing Portal (complete, a hard requirement and not a stretch goal).** Separate client accounts, data access properly scoped so clients only see their own information, an appointment request flow with real conflict checking, and correct concurrency handling at the database level. This phase carries the most important "this person actually understands backend engineering" signal in the whole project.
 
-**Phase 5 — Performance, Observability, and Deployment.** Caching with real invalidation, structured logging, Docker containerization (including finally containerizing PostgreSQL itself, deliberately deferred until here), and a proper staging environment with seeded fake data.
+**Phase 5 — Performance, Observability, and Deployment (complete, kept on GitHub and not hosted for now).** Caching with real invalidation, structured logging, Docker containerization (including finally containerizing PostgreSQL itself, deliberately deferred until here), and a proper staging environment with seeded fake data.
 
 ## What's explicitly out of scope
 

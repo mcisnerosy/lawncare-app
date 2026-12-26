@@ -1,6 +1,6 @@
 # Handoff: Cisneros Landscaping app
 
-Read this first. It holds the current state, the working rules, and what comes next. Last updated December 26, 2026.
+Read this first. It holds the current state, the working rules, and what could come next. Last updated December 26, 2026.
 
 ## What this is
 
@@ -25,10 +25,10 @@ Repository: https://github.com/mcisnerosy/lawncare-app (private)
 | 3. Security and sensitive data | Merged, pull request 2 |
 | 4. Client portal | Merged, pull request 3 |
 | Public site and new design | Merged, pull request 4 |
-| 5. Caching, logging, Docker, staging | Built on branch `phase-5-deployment` |
+| 5. Caching, logging, Docker, staging | Merged, pull request 5 |
 | Extra: client emails and invoices | Not started |
 
-All 97 backend tests pass, and some need a running PostgreSQL. The frontend has no automated tests. It runs only on my Mac and is not deployed.
+All 97 backend tests pass, and some need a running PostgreSQL. The frontend has no automated tests. It runs only on my Mac and is not deployed, by choice for now.
 
 ## Architecture
 
@@ -44,7 +44,10 @@ React app (`web/`, port 5173) calls an ASP.NET Core Web API (`LawnCareApp/`, por
 - **Encryption:** client phone numbers, emails, and property access notes use AES-256-GCM through an EF Core value converter. They can't be searched or sorted in SQL.
 - **Dates:** the API uses calendar dates (`DateOnly`). Columns are `timestamptz` holding midnight UTC.
 - **Frontend:** `AppShell` loads all data once and shares it. Every form is a list of fields passed to `EntityForm`. Text lives in `web/src/i18n`, Spanish first, with English typed against it.
-- **CI:** GitHub Actions builds and tests the backend, and lints and builds the frontend, on pull requests and on `main`.
+- **Cache:** only the booking calendar, which is the same for every client. Controllers that can change it carry `[ClearsOpenSlots]`. Booking never reads it.
+- **Logs:** JSON outside development. The error code on the screen finds the error in the logs.
+- **Docker:** one image serves the website and the API. `compose.yaml` runs it with its own PostgreSQL and made-up clients.
+- **CI:** GitHub Actions builds and tests the backend, lints and builds the frontend, and starts the Docker copy, on pull requests and on `main`. `release.yml` only runs by hand.
 
 ## Decisions already made, do not reopen
 
@@ -83,17 +86,11 @@ React app (`web/`, port 5173) calls an ASP.NET Core Web API (`LawnCareApp/`, por
 
 **Secrets:** never commit them. If something needs a real credential, stop and ask.
 
-## Phase 5: performance, observability, deployment
+## If the work continues
 
-**Required:**
-- Caching for read-heavy views, with real invalidation.
-- Structured logging and basic error tracking.
-- A Dockerfile and docker-compose, with PostgreSQL in a container.
-- Staging configuration with made-up data only, never real client data.
-
-**Watch out for:**
-- Cached client data must be stored per client, or the cache would bypass the query filters.
-- The login limit uses the connection address. Behind a proxy the real client address must be forwarded.
+- **Emails and invoices:** invitations, forgotten passwords, visit updates, receipts, then invoices. Invoices need a price on each job. Sending real emails needs a domain.
+- **Going online:** pick a host and a domain, replace the placeholder phone and email in `web/src/data/business.ts`, and follow "Releasing" in `README.md`. The host must send http visitors to https. Behind a proxy, check that two different networks get separate sign-in limits.
+- **Browser tests** for the main paths, such as booking a visit from start to finish.
 
 ## Known gaps
 
