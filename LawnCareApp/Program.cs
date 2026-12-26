@@ -7,6 +7,7 @@ using LawnCareApp.Models;
 using LawnCareApp.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -24,6 +25,21 @@ string GetRequiredSetting(string name)
 var connectionString = GetRequiredSetting("ConnectionStrings:DefaultConnection");
 var jwtKey = GetRequiredSetting("Jwt:Key");
 var encryptionKey = GetRequiredSetting("Encryption:Key");
+
+// One JSON object per line, so a log tool can search by field. Development keeps the readable format.
+if (!builder.Environment.IsDevelopment())
+{
+    // The scopes hold the TraceId, which matches the error code people see on the screen.
+    builder.Logging.AddJsonConsole(options => options.IncludeScopes = true);
+}
+
+// One line for each request. Bodies, headers and addresses stay out, they hold passwords and client details.
+builder.Services.AddHttpLogging(options =>
+{
+    options.LoggingFields = HttpLoggingFields.RequestMethod | HttpLoggingFields.RequestPath
+        | HttpLoggingFields.ResponseStatusCode | HttpLoggingFields.Duration;
+    options.CombineLogs = true;
+});
 
 builder.Services.AddOpenApi();
 builder.Services.AddControllers()
@@ -118,6 +134,7 @@ if (args.Length > 0 && !args[0].StartsWith('-'))
     return await AdminCommands.RunAsync(app.Services, args);
 }
 
+app.UseHttpLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -135,6 +152,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Tells the hosting service whether the app can reach its database.
+app.MapGet("/health", async (LawnCareDbContext database, CancellationToken cancellation) =>
+        await database.Database.CanConnectAsync(cancellation) ? Results.Ok() : Results.StatusCode(503))
+    .AllowAnonymous()
+    .WithHttpLogging(HttpLoggingFields.None);
 
 app.Run();
 return 0;
