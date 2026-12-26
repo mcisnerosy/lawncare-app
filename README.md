@@ -2,6 +2,22 @@
 
 An app for my dad's lawn care business. It tracks clients, properties, jobs and payments, and gives clients a login to see their visits and request new ones. It is in Spanish and English.
 
+![The public home page, with a drawing of a mower cutting grass](docs/screenshots/home.png)
+
+The dashboard shows requests to answer, overdue payments and this week's jobs:
+
+![The admin dashboard](docs/screenshots/dashboard.png)
+
+The admin opens and closes times, and clients can only request the open ones:
+
+| Admin | Client |
+|---|---|
+| ![A calendar with open, partly closed and closed days](docs/screenshots/availability.png) | ![A client choosing a day and a time for a visit](docs/screenshots/request-visit.png) |
+
+The clients in these pictures are made up. The site isn't online, but you can [run it with Docker](#practice-copy-with-docker).
+
+## What's in here
+
 - `LawnCareApp/`: ASP.NET Core Web API with EF Core and PostgreSQL
 - `web/`: React frontend for the admin and for clients, see [web/README.md](web/README.md)
 - `docs/`: what the project is and why it is built this way. Start with the [overview](docs/lawn-care-app-overview.md)
