@@ -32,7 +32,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
   font-size: 0.9375rem;
   line-height: 1.5;
 }
