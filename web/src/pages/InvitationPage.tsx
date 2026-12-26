@@ -15,9 +15,20 @@ export function InvitationPage()
   const { t } = useTranslation();
   const { acceptInvitation } = useAuth();
   const navigate = useNavigate();
-  const token = useLocation().hash.slice(1);
+  const { hash, state } = useLocation();
+  const token: string = hash.slice(1) || (state?.token ?? "");
   const [invitation, setInvitation] = useState<Invitation>();
   const [problem, setProblem] = useState<"invalid" | "failed">();
+
+  // Takes the token out of the address, so the browser history doesn't keep a working link.
+  // The page still remembers it, so refreshing works.
+  useEffect(() =>
+  {
+    if (hash)
+    {
+      navigate("/invitation", { replace: true, state: { token } });
+    }
+  }, [hash, token, navigate]);
 
   const check = useCallback(() =>
   {
