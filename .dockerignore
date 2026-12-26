@@ -1,0 +1,10 @@
+# Nothing enters the image unless it is listed here, so backups and passwords stay out.
+*
+!LawnCareApp
+!web
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.env*
+LawnCareApp/tests

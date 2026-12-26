@@ -134,6 +134,14 @@ if (args.Length > 0 && !args[0].StartsWith('-'))
     return await AdminCommands.RunAsync(app.Services, args);
 }
 
+// The Docker image includes the finished website. In development, Vite serves it instead.
+var hasWebsite = app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists;
+
+if (hasWebsite)
+{
+    app.UseStaticFiles();
+}
+
 app.UseHttpLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -158,6 +166,13 @@ app.MapGet("/health", async (LawnCareDbContext database, CancellationToken cance
         await database.Database.CanConnectAsync(cancellation) ? Results.Ok() : Results.StatusCode(503))
     .AllowAnonymous()
     .WithHttpLogging(HttpLoggingFields.None);
+
+if (hasWebsite)
+{
+    // The website handles its own addresses, such as /faq. Unknown API addresses stay a 404.
+    app.MapFallbackToFile("index.html").AllowAnonymous();
+    app.MapFallback("/api/{*path}", () => Results.NotFound());
+}
 
 app.Run();
 return 0;

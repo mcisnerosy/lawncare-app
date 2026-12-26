@@ -22,8 +22,16 @@ public static class AdminCommands
             case ["encrypt-existing"]:
                 return await EncryptExistingAsync(scope.ServiceProvider);
 
+            // Creates or updates the tables. Outside development nobody runs "dotnet ef".
+            case ["migrate"]:
+                await scope.ServiceProvider.GetRequiredService<LawnCareDbContext>().Database.MigrateAsync();
+                return 0;
+
+            case ["seed-demo"]:
+                return await DemoData.SeedAsync(scope.ServiceProvider);
+
             default:
-                Console.Error.WriteLine("Commands: set-admin-password <username>, encrypt-existing");
+                Console.Error.WriteLine("Commands: set-admin-password <username>, encrypt-existing, migrate, seed-demo");
                 return 1;
         }
     }
