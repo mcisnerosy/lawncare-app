@@ -1,20 +1,20 @@
 # Handoff: Cisneros Landscaping app
 
-Read this first. It holds the current state, the working rules, and what could come next. Last updated December 26, 2026.
+Start here if you are picking this project up. Last updated December 26, 2026.
 
 ## What this is
 
-A business management app for my dad's lawn care company: clients, properties, jobs, and payments. It is also a portfolio project, so I must be able to explain every decision in an interview.
+A business management app for my dad's lawn care company: clients, properties, jobs, and payments. It is also a portfolio project, so I need to be able to explain every decision in it.
 
 Repository: https://github.com/mcisnerosy/lawncare-app (private)
 
 | Document | What it holds |
 |---|---|
-| `README.md` | Setup, secrets, and maintenance commands |
-| `lawn-care-app-overview.md` | Purpose, scope, and phases |
-| `lawn-care-app-learning-log.md` | Every decision and its reasoning, oldest first. Where entries disagree, the newest wins |
-| `lawn-care-app-concepts-glossary.md` | Terms by phase |
-| `lawn_care_app_SOW.md` | The original scope of work |
+| [README](../README.md) | Setup, secrets, and maintenance commands |
+| [Overview](lawn-care-app-overview.md) | What it is, why I built it, and the phases |
+| [Learning log](lawn-care-app-learning-log.md) | Every decision and the reason for it, oldest first |
+| [Glossary](lawn-care-app-concepts-glossary.md) | Terms by phase |
+| [Scope of work](original-scope/lawn_care_app_SOW.md) | The original plan, from before I started |
 
 ## Where it stands
 
@@ -49,47 +49,33 @@ React app (`web/`, port 5173) calls an ASP.NET Core Web API (`LawnCareApp/`, por
 - **Docker:** one image serves the website and the API. `compose.yaml` runs it with its own PostgreSQL and made-up clients.
 - **CI:** GitHub Actions builds and tests the backend, lints and builds the frontend, and starts the Docker copy, on pull requests and on `main`. `release.yml` only runs by hand.
 
-## Decisions already made, do not reopen
+## Settled decisions
 
-- Single project with folders. No Views or Areas.
+- One project with folders. No Views or Areas.
 - JWT for API requests, PostgreSQL, React. Payments are recorded, not processed.
-- No repository or interface layers until there is a real need. Business logic goes in Services only when it is real logic.
-- Rate limiting on login, not account lockout, so a stranger can't lock the owner out.
+- No repository or interface layers until something needs them. Services are for real business logic.
+- Rate limiting on login instead of account lockout, so a stranger can't lock the owner out.
 
-## How to work
+## How I work on it
 
-**Style:** you drive the implementation, I give goals and review results.
+**Phases:** plan first in a few bullets, then build, then check it with a build, the tests and a real request. Each phase ends with a learning log entry, new glossary terms, and a review before the next one starts.
 
-**Each phase:**
-1. Start with a short plan of 5 to 8 bullets and any decision needed from me.
-2. Implement it with sensible defaults, and say what you picked.
-3. Verify before reporting: build, tests, and a real request against the running app.
-4. End with what changed, how to run it, and 3 to 5 key decisions with their tradeoffs, in plain language.
-5. Add an entry to the learning log and new terms to the glossary.
-6. Stop and wait for me to say "go" before the next phase.
+**Database:** I read every generated migration before it runs on the real database. Nothing drops or recreates tables without asking me. Testing happens on a separate database.
 
-**Database:** show me every generated migration before applying it to my database. Never drop or recreate tables without asking. Test on a separate database, never on my real records.
+**Git:** one branch per phase, a commit for each piece of work, and only my name on them. Ask me before pushing or merging. Merge with a merge commit, once all three CI checks pass.
 
-**Git:**
-- One branch per phase from an up-to-date `main`, such as `phase-4-client-portal`, with separate commits for each piece of work.
-- I am the only author. No AI attribution, co-author lines, or "generated with" lines in commits, branches, pull requests, or tracked files.
-- Ask before pushing or merging. Merge only when both CI checks pass, using a merge commit.
+**Code:** keep it short and readable for someone new. camelCase variables, opening braces on their own line in C# and TypeScript, and comments only where the reason isn't obvious.
 
-**Code:**
-- Minimal, and readable by a newcomer. Every piece earns its spot.
-- camelCase variables. Opening braces of blocks go on their own line, in C# and TypeScript.
-- Short comments that explain intent. No filler comments, and no em dashes in any text.
+**Screens:** meet WCAG 2.1 AA, work at 320px wide, and put all text in both languages. Links have no underlines, by choice.
 
-**UI:** meet WCAG 2.1 AA and check it before calling UI work done. No hardcoded text, always both languages. It must work at 320px wide.
+**Libraries:** check the license before adding one.
 
-**Libraries:** check the license of anything new and tell me what it is.
-
-**Secrets:** never commit them. If something needs a real credential, stop and ask.
+**Secrets:** never commit them.
 
 ## If the work continues
 
 - **Emails and invoices:** invitations, forgotten passwords, visit updates, receipts, then invoices. Invoices need a price on each job. Sending real emails needs a domain.
-- **Going online:** pick a host and a domain, replace the placeholder phone and email in `web/src/data/business.ts`, and follow "Releasing" in `README.md`. The host must send http visitors to https. Behind a proxy, check that two different networks get separate sign-in limits.
+- **Going online:** pick a host and a domain, replace the placeholder phone and email in `web/src/data/business.ts`, and follow "Releasing" in the [README](../README.md). The host must send http visitors to https. Behind a proxy, check that two different networks get separate sign-in limits.
 - **Browser tests** for the main paths, such as booking a visit from start to finish.
 
 ## Known gaps
@@ -106,6 +92,6 @@ React app (`web/`, port 5173) calls an ASP.NET Core Web API (`LawnCareApp/`, por
 
 These exist only on my Mac:
 - **Secrets**, in .NET user-secrets: the connection string, JWT key, and encryption key. Losing the encryption key means losing the encrypted data.
-- **The real database.** Any other environment needs its own PostgreSQL, its own new secrets, and made-up data. Follow `README.md`.
+- **The real database.** Any other environment needs its own PostgreSQL, its own new secrets, and made-up data. Follow the [README](../README.md).
 - **Local files git ignores:** development logins and database backups. Never upload these.
-- **Design files:** the wireframes zip and PowerPoint. The finished screens have replaced them as the reference.
+- **Design files:** the wireframes in `docs/design`. The finished screens replaced them.

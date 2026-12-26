@@ -33,7 +33,7 @@ This creates real risk: missed appointments, forgotten payments, and no record i
 - Schema: clients, properties (a client can have multiple), jobs (linked to a property, with status and recurrence), payments (linked to a job, method = cash/Venmo, amount, date)
 - Migrations set up from day one (no hand-editing the database)
 - Basic CRUD API for clients, properties, jobs, payments
-- Single admin user (your dad), simple auth (username/password, hashed)
+- Single admin user (my dad), simple auth (username/password, hashed)
 
 **Concepts covered:** database design, migrations, basic auth, API design fundamentals
 
@@ -92,10 +92,10 @@ This creates real risk: missed appointments, forgotten payments, and no record i
 
 ## 4. Explicitly Out of Scope (for now)
 
-- Payment processing integration (Venmo/Stripe API) — payments are recorded, not processed, in this version
+- Payment processing integration (Venmo/Stripe API): payments are recorded, not processed, in this version
 - Multi-tenant support (multiple lawn care businesses on one instance)
 - Mobile app (web-responsive only)
-- Distributed tracing, feature flags, audit logging — backlog for a future iteration if the project grows
+- Distributed tracing, feature flags, audit logging: backlog for a future iteration if the project grows
 
 ---
 
@@ -119,4 +119,4 @@ This creates real risk: missed appointments, forgotten payments, and no record i
 
 ## 7. Open Questions / Status
 
-1. ~~Hosting target for the live version~~ — Resolved: not going live yet. Stays a local/portfolio project for now. If shown to the client (your dad) and he's interested in real use, hosting will be revisited at that point.
+1. ~~Hosting target for the live version~~ Resolved: not going live yet. Stays a local/portfolio project for now. If shown to the client (my dad) and he's interested in real use, hosting will be revisited at that point.

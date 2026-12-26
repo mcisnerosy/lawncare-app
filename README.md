@@ -1,9 +1,10 @@
 # Cisneros Landscaping
 
-Business management app for a lawn care company: clients, properties, jobs, and payments.
+An app for my dad's lawn care business. It tracks clients, properties, jobs and payments, and gives clients a login to see their visits and request new ones. It is in Spanish and English.
 
 - `LawnCareApp/`: ASP.NET Core Web API with EF Core and PostgreSQL
 - `web/`: React frontend for the admin and for clients, see [web/README.md](web/README.md)
+- `docs/`: what the project is and why it is built this way. Start with the [overview](docs/lawn-care-app-overview.md)
 
 ## Setup
 
