@@ -64,3 +64,34 @@ jobs:
       # Also type checks, which catches missing translations.
       - name: Build
         run: npm run build
+
+  # Starts the practice copy the way the README describes, and signs in to it.
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create throwaway settings
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+            echo "JWT_KEY=$(openssl rand -base64 32)"
+            echo "ENCRYPTION_KEY=$(openssl rand -base64 32)"
+            echo "DEMO_PASSWORD=$(openssl rand -hex 10)"
+          } > .env
+
+      - name: Start
+        run: docker compose up --build --detach
+
+      - name: Check
+        run: |
+          source .env
+          curl --fail --silent --retry 15 --retry-delay 2 --retry-all-errors http://localhost:8080/health
+          curl --fail --silent http://localhost:8080/faq | grep --quiet "Cisneros Landscaping"
+          curl --fail --silent --output /dev/null http://localhost:8080/api/auth/login \
+            --json "{\"username\":\"demo-admin\",\"password\":\"$DEMO_PASSWORD\"}"
+
+      - name: Show the logs
+        if: failure()
+        run: docker compose logs
