@@ -48,7 +48,8 @@ Sign in as `demo-admin` or `demo-client` with the `DEMO_PASSWORD` from `.env`. U
 
 On GitHub, open Actions, choose Release, and press "Run workflow". It publishes an image of `main` if its tests passed. Wherever it runs, the app needs:
 
-- `ConnectionStrings__DefaultConnection`, `Jwt__Key` and `Encryption__Key`, new ones for each environment
+- `ConnectionStrings__DefaultConnection`, `Jwt__Key` and `Encryption__Key`, new ones for each environment. The exception is moving an existing database: it needs its old `Encryption__Key`, or client details can't be read
+- a host that sends http visitors to https
 - `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` when it sits behind the host's proxy, so the sign-in limit counts real visitors. Only set it if visitors can't reach the app directly
 - the `migrate` command, run once before each new version starts
 - port 8080 for the site, and `/health` for the host's health check

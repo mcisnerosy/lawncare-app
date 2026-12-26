@@ -9,3 +9,5 @@ obj/
 
 ## Settings with passwords
 .env
+dev-logins.local.txt
+backups/

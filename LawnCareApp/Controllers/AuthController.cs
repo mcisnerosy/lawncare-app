@@ -37,6 +37,12 @@ public class AuthController : ControllerBase
     {
         var user = await _userManager.FindByNameAsync(request.Username);
 
+        if (user is null)
+        {
+            // As slow as checking a real password, so the timing doesn't reveal which usernames exist.
+            _userManager.PasswordHasher.HashPassword(new IdentityUser(), request.Password);
+        }
+
         if (user is null || !await _userManager.CheckPasswordAsync(user, request.Password))
         {
             return Problem("Invalid username or password.", statusCode: StatusCodes.Status401Unauthorized);

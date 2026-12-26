@@ -85,7 +85,7 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddPolicy("password", context => RateLimitPartition.GetFixedWindowLimiter(
-        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        VisitorAddress.GroupOf(context.Connection.RemoteIpAddress),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
 });
 
@@ -133,6 +133,21 @@ if (args.Length > 0 && !args[0].StartsWith('-'))
 {
     return await AdminCommands.RunAsync(app.Services, args);
 }
+
+if (!app.Environment.IsDevelopment())
+{
+    // After the first visit, browsers only use https.
+    app.UseHsts();
+}
+
+app.Use((context, next) =>
+{
+    // Only runs scripts that come from this site, and keeps other sites from showing it in a frame.
+    context.Response.Headers.ContentSecurityPolicy =
+        "default-src 'self'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'";
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    return next(context);
+});
 
 // The Docker image includes the finished website. In development, Vite serves it instead.
 var hasWebsite = app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists;

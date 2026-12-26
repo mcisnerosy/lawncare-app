@@ -961,6 +961,10 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 
 **Also changed:** the business time zone was Indianapolis, an hour ahead of Northwest Arkansas. Fonts come from the project, so Google no longer sees visitors. Invitation tokens leave the address bar when the page opens.
 
-**Tests:** 92 in total. `[ClearsOpenSlots]` was removed from the clients, properties, jobs and portal controllers one at a time to confirm that a test fails without it.
+**Browsers get stricter rules, because the API now serves the pages.** A Content Security Policy only lets scripts from this site run, and stops other sites from showing the app in a frame. After one visit over https, browsers refuse plain http.
+
+**Sign-in tries are counted per network.** One home has a huge range of IPv6 addresses, so counting each address would give a password guesser unlimited tries. A wrong username now takes as long as a wrong password, so the timing doesn't reveal who has an account.
+
+**Tests:** 97 in total. `[ClearsOpenSlots]` was removed from the clients, properties, jobs and portal controllers one at a time to confirm that a test fails without it.
 
 **Known limits:** the cache lives in one running copy of the app. With several, a change could take up to a minute to show on the others.

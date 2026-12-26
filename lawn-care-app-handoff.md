@@ -28,7 +28,7 @@ Repository: https://github.com/mcisnerosy/lawncare-app (private)
 | 5. Caching, logging, Docker, staging | Built on branch `phase-5-deployment` |
 | Extra: client emails and invoices | Not started |
 
-All 92 backend tests pass, and some need a running PostgreSQL. The frontend has no automated tests. It runs only on my Mac and is not deployed.
+All 97 backend tests pass, and some need a running PostgreSQL. The frontend has no automated tests. It runs only on my Mac and is not deployed.
 
 ## Architecture
 
