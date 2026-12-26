@@ -22,7 +22,7 @@ services:
     command: seed-demo
     environment: &settings
       ASPNETCORE_ENVIRONMENT: Staging
-      ConnectionStrings__DefaultConnection: Host=db;Database=lawncareapp;Username=postgres;Password=${POSTGRES_PASSWORD}
+      ConnectionStrings__DefaultConnection: Host=db;Database=lawncareapp;Username=postgres;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
       Jwt__Key: ${JWT_KEY:?Missing in .env}
       Encryption__Key: ${ENCRYPTION_KEY:?Missing in .env}
       Demo__Password: ${DEMO_PASSWORD:?Missing in .env}
