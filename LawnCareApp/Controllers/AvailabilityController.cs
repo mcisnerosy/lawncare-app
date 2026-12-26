@@ -1,4 +1,5 @@
 using LawnCareApp.Dtos;
+using LawnCareApp.Helpers;
 using LawnCareApp.Models;
 using LawnCareApp.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -10,6 +11,7 @@ namespace LawnCareApp.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = Roles.Admin)]
+[ClearsOpenSlots]
 public class AvailabilityController : ControllerBase
 {
     private readonly BookingService _bookingService;

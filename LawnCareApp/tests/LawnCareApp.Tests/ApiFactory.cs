@@ -33,6 +33,8 @@ public class ApiFactory(string? postgresConnection = null) : WebApplicationFacto
 
         // One spot per slot makes every booking a race.
         builder.UseSetting("Booking:SlotCapacity", "1");
+        // The tests count days in UTC, so they pass at any hour.
+        builder.UseSetting("Booking:TimeZone", "UTC");
 
         if (postgresConnection is not null)
         {

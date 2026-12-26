@@ -24,13 +24,16 @@ export class ApiError extends Error
   invalidFields: string[];
   // Names the reason when the API has several for the same status.
   code?: string;
+  // Finds this error in the server's logs.
+  traceId?: string;
 
-  constructor(status: number, invalidFields: string[], code?: string)
+  constructor(status: number, invalidFields: string[], code?: string, traceId?: string)
   {
     super(`Request failed with status ${status}`);
     this.status = status;
     this.invalidFields = invalidFields;
     this.code = code;
+    this.traceId = traceId;
   }
 }
 
@@ -39,7 +42,7 @@ async function readError(response: Response): Promise<ApiError>
 {
   const body = await response.json().catch(() => null);
   const invalidFields = Object.keys(body?.errors ?? {}).map((name) => name.charAt(0).toLowerCase() + name.slice(1));
-  return new ApiError(response.status, invalidFields, body?.code);
+  return new ApiError(response.status, invalidFields, body?.code, body?.traceId);
 }
 
 function send(path: string, method: string, body?: unknown): Promise<Response>

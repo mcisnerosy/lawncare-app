@@ -1,0 +1,35 @@
+# Publishes a version that is ready to put online. It never runs on its own: someone has to
+# press "Run workflow" on the Actions page.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stop unless this version passed its tests
+        run: |
+          passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          test "$passed" -gt 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # Named after the commit, so going back means picking an earlier one.
+      - name: Build and publish
+        run: |
+          image="ghcr.io/$GITHUB_REPOSITORY:$GITHUB_SHA"
+          echo "${{ github.token }}" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker build --tag "$image" .
+          docker push "$image"
+          echo "Published \`$image\`" >> "$GITHUB_STEP_SUMMARY"

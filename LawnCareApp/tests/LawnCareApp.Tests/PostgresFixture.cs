@@ -50,6 +50,8 @@ public class PostgresFixture : IAsyncLifetime
     {
         using var scope = Factory.Services.CreateScope();
         await action(scope.ServiceProvider.GetRequiredService<LawnCareDbContext>());
+        // Changes made here skip the API, which normally does this.
+        scope.ServiceProvider.GetRequiredService<OpenSlotsCache>().Clear();
     }
 
     public async Task<HttpClient> SignInAdminAsync()

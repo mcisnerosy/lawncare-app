@@ -167,6 +167,7 @@ export const es = {
     credentials: "Usuario o contraseña incorrectos.", tooManyTries: "Demasiados intentos. Espera un minuto.",
     currentPassword: "La contraseña actual no es correcta.", newPassword: "Usa al menos 12 caracteres.",
     confirmPassword: "Las contraseñas no coinciden.", generic: "No se pudo completar. Inténtalo de nuevo.",
+    code: "Código: {{code}}.",
     load: "No se pudieron cargar los datos.", notFound: "No se encontró este registro.",
   },
 };

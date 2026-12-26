@@ -170,6 +170,7 @@ export const en: Translations = {
     credentials: "Incorrect username or password.", tooManyTries: "Too many tries. Wait one minute.",
     currentPassword: "The current password is incorrect.", newPassword: "Use at least 12 characters.",
     confirmPassword: "The passwords don't match.", generic: "Something went wrong. Please try again.",
+    code: "Code: {{code}}.",
     load: "The data couldn't be loaded.", notFound: "This record wasn't found.",
   },
 };

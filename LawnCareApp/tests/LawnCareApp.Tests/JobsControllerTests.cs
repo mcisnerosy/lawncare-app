@@ -6,6 +6,7 @@ using LawnCareApp.Models;
 using LawnCareApp.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 
 namespace LawnCareApp.Tests;
@@ -17,12 +18,13 @@ public class JobsControllerTests
     private static JobsController CreateController(LawnCareDbContext context)
     {
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["Booking:TimeZone"] = "America/Indiana/Indianapolis" })
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Booking:TimeZone"] = "America/Chicago" })
             .Build();
         var calendar = new BusinessCalendar(configuration);
+        var openSlots = new OpenSlotsCache(new MemoryCache(new MemoryCacheOptions()));
 
         return new JobsController(
-            context, new JobSchedulingService(), new BookingService(context, calendar, configuration), calendar);
+            context, new JobSchedulingService(), new BookingService(context, calendar, openSlots, configuration), calendar);
     }
 
     [Fact]

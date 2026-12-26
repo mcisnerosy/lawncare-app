@@ -1,0 +1,44 @@
+# The practice copy of the app: made-up data, its own database, nothing shared with the real one.
+# Start with "docker compose up --build", then open http://localhost:8080.
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: lawncareapp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and fill it in}
+    volumes:
+      - staging-data:/var/lib/postgresql/data
+    healthcheck:
+      # Asks over the network, because the database restarts once while it sets itself up.
+      test: pg_isready -h localhost -U postgres
+      interval: 2s
+      retries: 30
+
+  # Creates the tables and the made-up data, then stops.
+  setup:
+    build: .
+    image: lawncare-app
+    command: seed-demo
+    environment: &settings
+      ASPNETCORE_ENVIRONMENT: Staging
+      ConnectionStrings__DefaultConnection: Host=db;Database=lawncareapp;Username=postgres;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+      Jwt__Key: ${JWT_KEY:?Missing in .env}
+      Encryption__Key: ${ENCRYPTION_KEY:?Missing in .env}
+      Demo__Password: ${DEMO_PASSWORD:?Missing in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    image: lawncare-app
+    environment: *settings
+    ports:
+      # Only this computer can open it.
+      - 127.0.0.1:8080:8080
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+volumes:
+  staging-data:

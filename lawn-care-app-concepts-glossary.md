@@ -320,6 +320,30 @@ Every keyword and concept encountered while building this project, defined plain
 
 **Integration test**: A test that runs several real parts together, here the whole API with a real PostgreSQL database.
 
+## Phase 5
+
+**Cache**: A saved copy of an answer, so the work to build it isn't repeated.
+
+**Cache invalidation**: Throwing the saved copy away when the real data changes. The hard part of caching.
+
+**Structured logging**: Writing logs as named fields instead of sentences, so they can be searched and counted.
+
+**Trace id**: A code given to one request and written on all of its log lines.
+
+**Health check**: An address that says whether the app is working, read by the hosting service.
+
+**Image and container**: An image is the packaged app with everything it needs. A container is a running copy of it.
+
+**Multi-stage build**: Building in one image and copying only the result into a smaller one.
+
+**Docker Compose**: A file that starts several containers together, here the app and its database.
+
+**Staging**: A practice copy that is set up like the real one but holds only made-up data.
+
+**Continuous delivery (CD)**: Every tested version is ready to release, and a person decides when.
+
+**Reverse proxy**: A server in front of the app that handles https. The app then sees the proxy's address, unless the proxy passes on the visitor's.
+
 ---
 
 *(more entries added as the project progresses)*

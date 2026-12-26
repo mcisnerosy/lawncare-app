@@ -6,3 +6,8 @@ obj/
 
 ## macOS
 .DS_Store
+
+## Settings with passwords
+.env
+dev-logins.local.txt
+backups/

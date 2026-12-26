@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { createInvitation } from "../api/endpoints";
 import type { Client } from "../api/types";
 import { useAdmin } from "../data/adminData";
+import { errorText } from "../data/errorText";
 import { useSingleAction } from "../data/useSingleAction";
 
 // Creates the one-time link a client uses to choose, or reset, their own password.
@@ -23,9 +24,9 @@ export function PortalAccess({ client }: { client: Client })
       setLink(`${window.location.origin}/invitation#${token}`);
       announce(t("invite.created"));
     }
-    catch
+    catch (error)
     {
-      announceError(t("errors.generic"));
+      announceError(errorText(error));
     }
   }
 

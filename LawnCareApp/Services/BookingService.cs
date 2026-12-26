@@ -30,20 +30,28 @@ public class BookingService
 
     private readonly LawnCareDbContext _dbContext;
     private readonly BusinessCalendar _calendar;
+    private readonly OpenSlotsCache _openSlots;
     private readonly int _slotCapacity;
 
     // Days clients can't request. The admin can still schedule work on them.
     private readonly DayOfWeek[] _closedDays;
 
-    public BookingService(LawnCareDbContext dbContext, BusinessCalendar calendar, IConfiguration configuration)
+    public BookingService(LawnCareDbContext dbContext, BusinessCalendar calendar, OpenSlotsCache openSlots, IConfiguration configuration)
     {
         _dbContext = dbContext;
         _calendar = calendar;
+        _openSlots = openSlots;
         _slotCapacity = configuration.GetValue<int>("Booking:SlotCapacity");
         _closedDays = configuration.GetSection("Booking:ClosedDays").Get<DayOfWeek[]>() ?? [];
     }
 
-    public async Task<List<SlotDto>> GetOpenSlotsAsync()
+    // Only for showing the calendar. Booking checks the database again under a lock.
+    public Task<List<SlotDto>> GetOpenSlotsAsync()
+    {
+        return _openSlots.GetAsync(_calendar.Today, LoadOpenSlotsAsync);
+    }
+
+    private async Task<List<SlotDto>> LoadOpenSlotsAsync()
     {
         var firstDay = _calendar.Today.AddDays(1);
         var lastDay = _calendar.Today.AddDays(BookingWindowDays);

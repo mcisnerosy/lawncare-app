@@ -28,6 +28,34 @@ dotnet ef database update --project LawnCareApp
 dotnet run --project LawnCareApp -- set-admin-password YOUR_USERNAME
 ```
 
+## Practice copy with Docker
+
+Runs the whole app with its own database and made-up clients. It needs Docker, and nothing else from the setup above.
+
+```
+cp .env.example .env
+```
+
+Fill in `.env`, then start it and open http://localhost:8080:
+
+```
+docker compose up --build
+```
+
+Sign in as `demo-admin` or `demo-client` with the `DEMO_PASSWORD` from `.env`. Use Chrome or Firefox: Safari doesn't keep the sign-in cookie without https. `docker compose down` stops it, and adding `--volumes` also deletes the made-up data.
+
+## Releasing
+
+On GitHub, open Actions, choose Release, and press "Run workflow". It publishes an image of `main` if its tests passed. Wherever it runs, the app needs:
+
+- `ConnectionStrings__DefaultConnection`, `Jwt__Key` and `Encryption__Key`, new ones for each environment. The exception is moving an existing database: it needs its old `Encryption__Key`, or client details can't be read
+- a host that sends http visitors to https
+- `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` when it sits behind the host's proxy, so the sign-in limit counts real visitors. Only set it if visitors can't reach the app directly
+- the `migrate` command, run once before each new version starts
+- port 8080 for the site, and `/health` for the host's health check
+
+When something fails, the screen shows a code. Search the logs for it.
+
 ## Client logins
 
 Open a client's page, go to the portal access tab, and create a link to send them. It works once and expires in 7 days. The same link resets a forgotten password.
@@ -38,6 +66,8 @@ Open a client's page, go to the portal access tab, and create a link to send the
 
 - `dotnet run --project LawnCareApp -- set-admin-password <username>`: creates an admin, or resets a forgotten password and signs that account out everywhere
 - `dotnet run --project LawnCareApp -- encrypt-existing`: encrypts records saved before encryption was added
+- `dotnet run --project LawnCareApp -- migrate`: creates or updates the tables
+- `seed-demo`: adds the made-up data, only in the practice copy
 
 ## Tests
 

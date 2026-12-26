@@ -936,3 +936,35 @@ Font decision from entry 37 (plain Public Sans) and the deferred focus-outline d
 **Each home section has its own drawing, which waits until it is on the screen.** `HomeSection` uses the browser's `IntersectionObserver`: the animation stays paused on its first frame until 75% of the drawing is visible, then plays once. Without this, the lower drawings would finish before anyone scrolled to them.
 
 **Headers on the public and sign-in pages use Libre Baskerville.** The logo is a picture, so it has no font of its own, and this was the closest match out of twelve compared side by side. It comes from Google Fonts under the SIL Open Font License, which allows commercial use. The rest of the text stays in Public Sans, which is easier to read when small.
+
+## 44. Phase 5: Performance, Observability and Deployment
+
+**Only the booking calendar is cached.** Every client sees the same list of open times, and building it means counting a month of visits. Clients' own visits and payments are not cached: those queries are small, and one mistake in a cache key would show a person someone else's data.
+
+**Changes clear the cache in one place.** Controllers that can open or fill a time carry `[ClearsOpenSlots]`. It runs after the change is saved and before the answer is sent, so whoever made the change already sees the new calendar. This includes deleting a client or a property, because the database deletes their visits too.
+
+**The cache has a version number, because clearing alone is not enough.** A list can be loading at the very moment something changes. It would then be saved after the clearing, already out of date. Each change raises the version, and that late list lands under the old version, where nobody looks. A one minute limit covers changes made outside the app.
+
+**The cache can never cause a double booking.** It only draws the calendar. Booking still locks the slot and counts in the database.
+
+**Logs are JSON outside development, using only what .NET includes.** One object per line lets a log tool search by field. Each request logs its method, path, status and duration. Bodies, headers and query strings are left out, because they hold passwords, tokens and client details. A test signs in and checks that none of it reaches the logs.
+
+**A server error shows a short code.** It is the start of the trace id that every log line of that request carries, so one phone call from a client is enough to find the error. A service that sends alerts, such as Sentry, can come later.
+
+**One Docker image holds the website and the API.** They share one address, so production needs no CORS and the refresh cookie stays on one site. The cost: the website can't be released without the API. The image is built in stages, so the build tools are left behind, and it doesn't run as root.
+
+**`compose.yaml` is the staging copy.** It starts PostgreSQL in a container, creates the tables, adds invented clients and starts the app. It has its own keys and its own database. The `seed-demo` command refuses to run outside Staging or on a database that already has clients, so it can't touch real records.
+
+**Tables are updated by a command, not when the app starts.** Two copies starting together would both try, and a failed migration would take the site down.
+
+**Releases need a person.** `release.yml` only runs when someone presses the button on GitHub, and it stops unless that version passed its tests. GitHub's approval rules for private repositories need a paid plan, and a manual start gives the same control. Images are named after their commit, so going back means picking an earlier one.
+
+**Also changed:** the business time zone was Indianapolis, an hour ahead of Northwest Arkansas. Fonts come from the project, so Google no longer sees visitors. Invitation tokens leave the address bar when the page opens.
+
+**Browsers get stricter rules, because the API now serves the pages.** A Content Security Policy only lets scripts from this site run, and stops other sites from showing the app in a frame. After one visit over https, browsers refuse plain http.
+
+**Sign-in tries are counted per network.** One home has a huge range of IPv6 addresses, so counting each address would give a password guesser unlimited tries. A wrong username now takes as long as a wrong password, so the timing doesn't reveal who has an account.
+
+**Tests:** 97 in total. `[ClearsOpenSlots]` was removed from the clients, properties, jobs and portal controllers one at a time to confirm that a test fails without it.
+
+**Known limits:** the cache lives in one running copy of the app. With several, a change could take up to a minute to show on the others.

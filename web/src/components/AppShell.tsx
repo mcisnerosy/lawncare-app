@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { errorText } from "../data/errorText";
 import type { ShellContext } from "../data/shell";
 import { Brand } from "./Brand";
 import { LanguageToggle } from "./LanguageToggle";
@@ -83,9 +84,9 @@ export function AppShell<Data>({ load, navItems, children }: AppShellProps<Data>
     {
       await logout();
     }
-    catch
+    catch (error)
     {
-      setNotice({ id: Date.now(), text: t("errors.generic"), isError: true });
+      setNotice({ id: Date.now(), text: errorText(error), isError: true });
     }
   }
 
