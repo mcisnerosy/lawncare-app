@@ -1,6 +1,6 @@
 # Handoff: Cisneros Landscaping app
 
-Read this first. It holds the current state, the working rules, and what comes next. Last updated December 19, 2026.
+Read this first. It holds the current state, the working rules, and what comes next. Last updated December 26, 2026.
 
 ## What this is
 
@@ -23,10 +23,12 @@ Repository: https://github.com/mcisnerosy/lawncare-app (private)
 | 1. Data model, CRUD, auth | Merged |
 | 2. Scheduling and admin UI | Merged, pull request 1 |
 | 3. Security and sensitive data | Merged, pull request 2 |
-| 4. Client portal | Built on branch `phase-4-client-portal` |
-| 5. Caching, logging, Docker, staging | **Next, not started** |
+| 4. Client portal | Merged, pull request 3 |
+| Public site and new design | Merged, pull request 4 |
+| 5. Caching, logging, Docker, staging | Built on branch `phase-5-deployment` |
+| Extra: client emails and invoices | Not started |
 
-All 86 backend tests pass, and some need a running PostgreSQL. The frontend has no automated tests. It runs only on my Mac and is not deployed.
+All 92 backend tests pass, and some need a running PostgreSQL. The frontend has no automated tests. It runs only on my Mac and is not deployed.
 
 ## Architecture
 
