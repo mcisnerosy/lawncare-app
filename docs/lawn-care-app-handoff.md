@@ -6,7 +6,7 @@ Start here if you are picking this project up. Last updated December 26, 2026.
 
 A business management app for my dad's lawn care company: clients, properties, jobs, and payments. It is also a portfolio project, so I need to be able to explain every decision in it.
 
-Repository: https://github.com/mcisnerosy/lawncare-app (private)
+Repository: https://github.com/mcisnerosy/lawncare-app
 
 | Document | What it holds |
 |---|---|
